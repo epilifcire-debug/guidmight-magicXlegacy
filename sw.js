@@ -1,5 +1,5 @@
 // Cache do guia. Mude VERSAO a cada deploy para o app avisar "Nova versão".
-const VERSAO = "mmx-v1.0.3";
+const VERSAO = "mmx-v1.0.4";
 const ARQS = ["./", "index.html", "data.js", "engine.js", "404.html", "manifest.webmanifest",
   "img/logo.webp", "img/icon-192.png",
   ...["mercenary","crusader","freemage","bladedancer","ranger","druid","defender","scout","runepriest","barbarian","hunter","shaman"].map(c => `img/${c}.webp`)];

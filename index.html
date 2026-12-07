@@ -102,6 +102,12 @@ label.campo{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:va
 .dica{padding:10px 12px;border-radius:10px;border-left:3px solid;background:var(--sup2);font-size:.88rem;margin-bottom:8px}
 .dica.ok{border-color:var(--ok)} .dica.aviso{border-color:var(--aviso)}
 .presets{display:flex;gap:8px;flex-wrap:wrap}
+.atos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.atos{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:560px){.atos{grid-template-columns:1fr}}
+.ato{background:var(--sup2);border:1px solid var(--linha);border-radius:12px;padding:12px}
+.ato h4{margin:0;font-family:var(--serif);color:var(--ouro);font-size:.95rem} .ato .q{font-size:.75rem;color:var(--txt3);margin:2px 0 8px}
+.hire{padding:8px 0;border-top:1px solid var(--linha)} .hire b{font-size:.9rem} .hire .f{font-size:.72rem;color:var(--cobre2)} .hire p{margin:3px 0 0;font-size:.78rem;color:var(--txt2)}
+.hire.troca b::after{content:" · cobre uma falta";font-weight:400;font-size:.7rem;color:var(--aviso)}
 
 /* tabelas e listas */
 .tabela{width:100%;border-collapse:collapse;font-size:.88rem}
@@ -184,6 +190,7 @@ footer a{color:var(--txt2);text-decoration:none} footer a:hover{color:var(--cobr
         <div class="card"><h3 style="margin-bottom:10px">Sinergias e alertas</h3><div id="dicas"></div></div>
       </div>
     </div>
+    <div class="card" style="margin-top:16px"><h3 style="margin-bottom:4px">Contratados por capítulo</h3><p class="pequeno muted" style="margin:0 0 12px">Só dá para levar 2. Estes são os melhores para o seu grupo em cada ato.</p><div class="atos" id="atos"></div></div>
     <div class="card" style="margin-top:16px"><h3 style="margin-bottom:10px">Onde treinar o seu grupo</h3><div id="rota"></div></div>
   </section>
 
@@ -300,7 +307,7 @@ function renderGrupo() {
   const cl = grupo.filter(Boolean);
   if (!cl.length) {
     $("#resumo").innerHTML = `<div class="vazio-box">Nenhum personagem ainda.<br>Escolha classes ou use um grupo sugerido.</div>`;
-    $("#chaves").innerHTML = ""; $("#dicas").innerHTML = `<p class="muted pequeno">As sinergias aparecem quando você montar o grupo.</p>`; $("#rota").innerHTML = `<p class="muted pequeno">Os mestres de cada membro aparecem aqui.</p>`; return;
+    $("#chaves").innerHTML = ""; $("#atos").innerHTML = `<p class="muted pequeno">Monte o grupo para ver os contratados de cada ato.</p>`; $("#dicas").innerHTML = `<p class="muted pequeno">As sinergias aparecem quando você montar o grupo.</p>`; $("#rota").innerHTML = `<p class="muted pequeno">Os mestres de cada membro aparecem aqui.</p>`; return;
   }
   const bs = grupo.map((c, i) => builds[i]).filter((_, i) => grupo[i]);
   const a = E.analisar(cl, bs);
@@ -312,12 +319,14 @@ function renderGrupo() {
     <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(M.papeisNome).map(([p, n]) => `<span class="chip ${a.papeis[p] ? "cobre" : ""}">${n}: ${a.papeis[p] || 0}</span>`).join("")}</div>
     <h3 style="margin:16px 0 6px;font-size:.9rem">Bônus de raça no grupo</h3>
     ${Object.entries(a.racas).map(([r, n]) => `<div class="pequeno" style="margin-bottom:6px"><b>${M.racas[r].nome} ×${n}</b><br><span class="muted">${M.racas[r].bonus.join(" · ")}</span></div>`).join("")}
-    ${preset ? `<p class="pequeno" style="margin-top:12px"><b>Contratados sugeridos:</b> ${esc(preset.contratados)}</p><p class="pequeno muted">${esc(preset.txt)}</p>` : `<p class="pequeno muted" style="margin-top:12px">Contrate sempre o Edwin (Erudito) em Seahaven: mais experiência = mais pontos.</p>`}`;
+    ${preset ? `<p class="pequeno muted" style="margin-top:12px">${esc(preset.txt)}</p>` : ""}`;
   $("#chaves").innerHTML = a.chaves.map(k => {
     const cls = k.ok === 1 ? "s1" : k.ok ? "s06" : "s0", ic = k.ok === 1 ? "✓" : k.ok ? "!" : "✕";
     const quem = k.quem.length ? k.quem.map(q => M.classes[q.c].nome + (q.build ? "" : " (fora da build)")).join(", ") : (k.semIsso || "Ninguém do grupo aprende.");
     return `<div class="kc ${cls}"><span class="ic" aria-hidden="true">${ic}</span><div><b>${esc(k.nome)}</b> ${rk(k.rank)}<p>${esc(k.txt)}</p><p><b style="font-size:.78rem;color:var(--txt)">${k.quem.length ? "Quem: " : "Sem isso: "}</b>${esc(quem)}</p></div></div>`;
   }).join("");
+  $("#atos").innerHTML = E.contratadosPorAto(a).map(t => `<div class="ato"><h4>${t.ato}</h4><div class="q">${esc(t.quando)}</div>
+    ${t.escolhidos.map(h => `<div class="hire ${h.se === "sempre" ? "" : "troca"}"><b>${esc(h.h)}</b> <span class="f">${esc(h.funcao)}</span><p>${esc(h.onde)}</p><p>${esc(h.por)}</p></div>`).join("")}</div>`).join("");
   $("#dicas").innerHTML = a.dicas.length ? a.dicas.map(d => `<div class="dica ${d.tipo}">${esc(d.t)}</div>`).join("") : `<p class="muted pequeno">Nada de especial a apontar.</p>`;
   $("#rota").innerHTML = grupo.map((c, i) => {
     if (!c) return "";

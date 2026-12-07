@@ -106,5 +106,16 @@
     return { nota, papeis, chaves, dicas, racas, cobertura };
   }
 
-  root.MMXEngine = { capRank, gate, plano, analisar, mestreMaisCedo };
+  // 2 contratados por ato: os "sempre" valem, mas um "falta:x" entra na frente quando o grupo não tem x numa build.
+  function contratadosPorAto(analise) {
+    const ok = id => (analise.chaves.find(k => k.id === id) || { ok: 1 }).ok === 1;
+    return D().atos.map(a => {
+      const falta = a.cand.filter(c => c.se.startsWith("falta:") && !ok(c.se.slice(6)));
+      const sempre = a.cand.filter(c => c.se === "sempre");
+      const escolhidos = [sempre[0], ...falta, ...sempre.slice(1)].filter(Boolean).slice(0, 2);
+      return { ...a, escolhidos };
+    });
+  }
+
+  root.MMXEngine = { capRank, gate, plano, analisar, mestreMaisCedo, contratadosPorAto };
 })(typeof window !== "undefined" ? window : globalThis);
