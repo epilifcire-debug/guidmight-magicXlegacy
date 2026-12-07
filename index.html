@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guia MMX Legacy — Grupo, Mestres e Evolução</title>
+<meta name="claude:search" content="Guia interativo de Might & Magic X Legacy em português. Monta um grupo de até quatro personagens e avalia raças, papéis e habilidades-chave, mostra onde fica cada mestre de arma e magia e gera um plano de evolução nível a nível por classe. Visual escuro de livro de couro verde com detalhes em cobre e ouro, como um compêndio de RPG.">
+<meta name="description" content="Guia de Might & Magic X Legacy: monte seu grupo de 4, veja onde fica cada mestre e o plano de evolução de cada classe.">
+<meta name="theme-color" content="#121a15">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/700.css">
+<style>
+:root{color-scheme:dark;
+  --bg:#0a1a11; --sup:#17211b; --sup2:#1e2a22; --linha:#2f3d33; --txt:#efe6d2; --txt2:#b9b09a; --txt3:#8a8473;
+  --cobre:#d9822b; --cobre2:#f0a04b; --ouro:#e9c77b; --ok:#7bc27f; --aviso:#e6b450; --erro:#e0705a;
+  --r:14px; --serif:"Cinzel",Georgia,serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-padding-top:80px}
+body{font-family:var(--sans);color:var(--txt);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+/* fundo: verde-floresta com duas luzes que derivam devagar (só transform, leve no celular) */
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:90vmax;height:90vmax;border-radius:50%;will-change:transform}
+body::before{top:-38vmax;left:-30vmax;background:radial-gradient(circle,rgba(46,120,74,.55) 0,rgba(46,120,74,.18) 35%,transparent 68%);animation:luz1 40s ease-in-out infinite alternate}
+body::after{bottom:-42vmax;right:-32vmax;background:radial-gradient(circle,rgba(30,96,70,.5) 0,rgba(30,96,70,.15) 38%,transparent 68%);animation:luz2 52s ease-in-out infinite alternate}
+@keyframes luz1{50%{transform:translate(14vmax,10vmax) scale(1.12)}100%{transform:translate(26vmax,4vmax) scale(.95)}}
+@keyframes luz2{50%{transform:translate(-12vmax,-14vmax) scale(1.08)}100%{transform:translate(-22vmax,-2vmax) scale(1.15)}}
+a{color:var(--cobre2)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:.02em;line-height:1.2;margin:0}
+h2{font-size:1.45rem;color:var(--ouro)} h3{font-size:1.05rem}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cobre2);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* topo */
+header.topo{position:sticky;top:0;z-index:20;background:rgba(14,21,17,.96);border-bottom:1px solid var(--linha);padding-top:env(safe-area-inset-top)}
+.topo .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.topo img{height:42px;width:auto}
+nav.abas{display:flex;gap:4px;margin-left:auto}
+nav.abas button{background:none;border:0;padding:8px 12px;border-radius:10px;color:var(--txt2);font-weight:600;font-size:.92rem;transition:color .15s,background-color .15s}
+nav.abas button:hover{color:var(--txt);background:var(--sup)}
+nav.abas button[aria-current="page"]{color:var(--txt);background:var(--sup2);box-shadow:inset 0 -2px 0 var(--cobre)}
+nav.abas svg{display:none}
+@media (max-width:760px){
+  .topo .wrap{justify-content:center;height:56px} .topo img{height:36px}
+  nav.abas{position:fixed;left:0;right:0;bottom:0;margin:0;background:rgba(14,21,17,.98);border-top:1px solid var(--linha);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+  nav.abas button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;padding:6px 4px;min-width:52px}
+  nav.abas svg{display:block;width:22px;height:22px}
+  nav.abas button[aria-current="page"]{box-shadow:none;color:var(--cobre2);background:none}
+  main{padding-bottom:84px}
+}
+main{padding-top:24px;padding-bottom:40px}
+section.tela{display:none} section.tela.ativa{display:block;animation:entra .25s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.tela.ativa,body::before,body::after{animation:none}*{transition:none!important}}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cab p{margin:4px 0 0;color:var(--txt2);max-width:62ch}
+.card{background:var(--sup);border:1px solid var(--linha);border-radius:var(--r);padding:16px}
+.muted{color:var(--txt2)} .pequeno{font-size:.85rem}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:.78rem;background:var(--sup2);border:1px solid var(--linha);color:var(--txt2);white-space:nowrap}
+.chip.cobre{border-color:#8a4d18;color:var(--cobre2)}
+.rank{font-family:var(--serif);font-weight:700;font-size:.72rem;padding:1px 7px;border-radius:6px;border:1px solid}
+.rank.r2{color:#9fc5e8;border-color:#3d5a73}.rank.r3{color:var(--ouro);border-color:#7a6430}.rank.r4{color:var(--cobre2);border-color:#8a4d18;background:#2a1a0c}.rank.r1{color:var(--txt3);border-color:var(--linha)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);background:var(--sup2);border-radius:10px;padding:8px 14px;font-weight:600;font-size:.9rem;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--cobre)} .btn:active{transform:scale(.97)}
+.btn.pri{background:var(--cobre);border-color:var(--cobre);color:#1a0f05}
+select,input[type=search],input[type=number]{font:inherit;color:var(--txt);background:var(--sup2);border:1px solid var(--linha);border-radius:10px;padding:8px 10px;min-height:40px}
+label.campo{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--txt2)}
+
+/* grupo */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.slot{position:relative;aspect-ratio:3/4;border-radius:var(--r);border:1px dashed var(--linha);background:var(--sup);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px;overflow:hidden;text-align:center}
+.slot.cheio{border-style:solid;border-color:#5b3a1a;background:radial-gradient(circle at 50% 40%,#2a2416 0,var(--sup) 70%)}
+.slot img{position:absolute;inset:6px 6px 58px;width:calc(100% - 12px);height:calc(100% - 64px);object-fit:contain}
+.slot .nome{position:relative;font-family:var(--serif);font-weight:700;font-size:.95rem}
+.slot .sub{position:relative;font-size:.75rem;color:var(--txt2)}
+.slot .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--linha);background:rgba(14,21,17,.85);display:grid;place-items:center;z-index:2}
+.slot .vazio{color:var(--txt3);font-size:.85rem;margin:auto}
+.slot select{position:relative;margin-top:6px;max-width:100%;font-size:.75rem;min-height:32px;padding:4px 6px}
+@media (max-width:760px){.slots{grid-template-columns:repeat(2,1fr)}}
+.paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pc{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:8px 6px 10px;text-align:center;transition:transform .15s,border-color .15s}
+.pc:hover{border-color:var(--cobre);transform:translateY(-2px)}
+.pc img{width:100%;aspect-ratio:1;object-fit:contain}
+.pc b{display:block;font-family:var(--serif);font-size:.82rem;margin-top:4px}
+.pc span{font-size:.7rem;color:var(--txt3)}
+.grade2{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:16px}
+.grade2.meio{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.grade2,.grade2.meio{grid-template-columns:1fr}}
+.nota{display:flex;align-items:center;gap:16px}
+.anel{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--cobre) calc(var(--p)*1%),var(--sup2) 0);display:grid;place-items:center;flex:none}
+.anel::after{content:attr(data-v);width:76px;height:76px;border-radius:50%;background:var(--sup);display:grid;place-items:center;font-family:var(--serif);font-size:1.6rem;font-weight:700}
+.lista-chaves{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.kc{display:flex;gap:10px;padding:10px;border-radius:10px;background:var(--sup2);border:1px solid var(--linha)}
+.kc .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.kc.s1 .ic{background:#24452a;color:var(--ok)} .kc.s06 .ic{background:#4a3a14;color:var(--aviso)} .kc.s0 .ic{background:#4a221b;color:var(--erro)}
+.kc b{font-size:.88rem} .kc p{margin:2px 0 0;font-size:.78rem;color:var(--txt2)}
+.dica{padding:10px 12px;border-radius:10px;border-left:3px solid;background:var(--sup2);font-size:.88rem;margin-bottom:8px}
+.dica.ok{border-color:var(--ok)} .dica.aviso{border-color:var(--aviso)}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+
+/* tabelas e listas */
+.tabela{width:100%;border-collapse:collapse;font-size:.88rem}
+.tabela th,.tabela td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
+.tabela th{font-family:var(--serif);font-weight:600;color:var(--ouro);font-size:.8rem;position:sticky;top:0;background:var(--sup)}
+.rolagem{overflow:auto;max-height:70vh;border:1px solid var(--linha);border-radius:var(--r);background:var(--sup)}
+.mestres{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mestre-linha{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--linha)}
+.mestre-linha:first-of-type{border-top:0}
+.mestre-linha>.rank{align-self:start;justify-self:start}
+.mestre-linha b{font-size:.9rem} .mestre-linha div{font-size:.82rem;color:var(--txt2)}
+.coord{font-family:ui-monospace,monospace;font-size:.75rem;color:var(--cobre2)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+
+/* classes */
+.classes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;text-align:left;background:var(--sup);border:1px solid var(--linha);border-radius:var(--r);padding:10px;transition:border-color .15s,transform .15s}
+.cc:hover{border-color:var(--cobre);transform:translateY(-2px)}
+.cc img{width:90px;height:90px;object-fit:contain}
+.cc b{font-family:var(--serif);display:block} .cc span{font-size:.78rem;color:var(--txt2)}
+.det{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.det .arte{width:100%;max-width:260px}
+@media (max-width:760px){.det{grid-template-columns:1fr}.det .arte{max-width:200px;margin:0 auto;display:block}}
+.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:560px){.caps{grid-template-columns:1fr}}
+.caps .card{padding:10px}
+.caps ul{margin:6px 0 0;padding-left:18px;font-size:.85rem}
+.timeline{display:flex;flex-direction:column;gap:6px}
+.lv{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 10px;border-radius:10px;background:var(--sup2);border:1px solid var(--linha)}
+.lv.marco{border-color:#7a4c1e;background:#221a10}
+.lv .n{font-family:var(--serif);font-weight:700;color:var(--ouro)}
+.lv .pts{font-size:.85rem}
+.lv .tr{font-size:.82rem;color:var(--cobre2);margin-top:3px}
+.barras{display:grid;gap:6px}
+.barra{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:.82rem}
+.barra .t{height:10px;border-radius:5px;background:var(--sup2);overflow:hidden;position:relative}
+.barra .t i{display:block;height:100%;background:var(--cobre)}
+.barra .t::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(28% - 1px),#0e1511 calc(28% - 1px) 28%,transparent 28%,transparent calc(60% - 1px),#0e1511 calc(60% - 1px) 60%,transparent 60%)}
+details{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+details summary{cursor:pointer;font-weight:600}
+details ol{margin:8px 0 2px;padding-left:20px;font-size:.88rem}
+.resp{font-family:var(--serif);color:var(--cobre2);font-weight:700}
+.esconde{filter:blur(5px);cursor:pointer;transition:filter .2s} .esconde.mostra{filter:none}
+footer{border-top:1px solid var(--linha);margin-top:30px;padding:18px 0 22px;text-align:center;font-size:.82rem;color:var(--txt3)}
+footer a{color:var(--txt2);text-decoration:none} footer a:hover{color:var(--cobre2)}
+.versao{display:block;font-size:.7rem;color:var(--txt3);margin-top:2px}
+@media (max-width:760px){footer{margin-bottom:76px}}
+.aviso-topo{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:40;background:var(--sup2);border:1px solid var(--cobre);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:calc(100% - 24px)}
+#erro{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;place-items:center;padding:24px;text-align:center}
+#erro img{width:120px} #erro.on{display:grid}
+.vazio-box{padding:30px;text-align:center;color:var(--txt2)}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <img src="img/logo.webp" alt="Might & Magic X Legacy" height="42">
+    <nav class="abas" aria-label="Seções do guia">
+      <button data-aba="grupo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5 3 0 6 2 6 5"/></svg>Grupo</button>
+      <button data-aba="classes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>Classes</button>
+      <button data-aba="evolucao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Evolução</button>
+      <button data-aba="mestres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mestres</button>
+      <button data-aba="missoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Missões</button>
+      <button data-aba="extras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Extras</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="tela" id="grupo">
+    <div class="cab"><div><h2>Monte seu grupo</h2><p>Escolha até 4 personagens. O guia confere raças, papéis e se o grupo cobre os feitiços e técnicas que fazem diferença no jogo.</p></div>
+      <div class="presets" id="presets"></div></div>
+    <div class="slots" id="slots"></div>
+    <h3 style="margin:20px 0 10px">Classes</h3>
+    <div class="paleta" id="paleta"></div>
+    <div class="grade2">
+      <div class="card" id="resumo"></div>
+      <div>
+        <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Habilidades-chave do grupo</h3><div class="lista-chaves" id="chaves"></div></div>
+        <div class="card"><h3 style="margin-bottom:10px">Sinergias e alertas</h3><div id="dicas"></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3 style="margin-bottom:10px">Onde treinar o seu grupo</h3><div id="rota"></div></div>
+  </section>
+
+  <section class="tela" id="classes">
+    <div class="cab"><div><h2>Raças e classes</h2><p>Cada classe é presa a uma raça. Toque numa classe para ver limites de habilidade, promoção e builds.</p></div></div>
+    <div id="classes-conteudo"></div>
+  </section>
+
+  <section class="tela" id="evolucao">
+    <div class="cab"><div><h2>Plano de evolução</h2><p>Nível a nível: onde pôr os pontos de habilidade, quando treinar cada rank e com quem. Expert pede 7 pontos, Master 15 e Grão-Mestre 25.</p></div></div>
+    <div class="filtros">
+      <label class="campo">Classe<select id="ev-classe"></select></label>
+      <label class="campo">Build<select id="ev-build"></select></label>
+      <label class="campo">Pontos por nível<input type="number" id="ev-pts" min="1" max="6" value="3" style="width:90px"></label>
+      <label class="campo">Até o nível<input type="number" id="ev-max" min="5" max="40" value="30" style="width:90px"></label>
+    </div>
+    <div id="ev-conteudo"></div>
+  </section>
+
+  <section class="tela" id="mestres">
+    <div class="cab"><div><h2>Onde ficam os mestres</h2><p>Expert, Master e Grão-Mestre de cada arma, defesa e escola de magia, com coordenadas e requisitos.</p></div></div>
+    <div class="filtros">
+      <label class="campo" style="flex:1;min-width:200px">Buscar<input type="search" id="m-busca" placeholder="habilidade, mestre ou lugar"></label>
+      <label class="campo">Tipo<select id="m-tipo"><option value="">Todos</option><option value="arma">Armas</option><option value="combate">Combate</option><option value="defesa">Defesa</option><option value="magia">Magia (geral)</option><option value="escola">Escolas de magia</option></select></label>
+    </div>
+    <div class="mestres" id="m-lista"></div>
+  </section>
+
+  <section class="tela" id="missoes">
+    <div class="cab"><div><h2>Missões</h2><p>Promoções de classe, tarefas dos Grão-Mestres e a lista de missões principais e secundárias.</p></div></div>
+    <h3 style="margin:0 0 10px">Promoção de classe</h3><div id="q-promo"></div>
+    <h3 style="margin:20px 0 10px">Tarefas dos Grão-Mestres</h3><div id="q-gm"></div>
+    <h3 style="margin:20px 0 10px">Principais e secundárias</h3>
+    <div class="filtros"><label class="campo" style="flex:1;min-width:200px">Buscar<input type="search" id="q-busca" placeholder="nome ou quem dá"></label>
+      <label class="campo">Tipo<select id="q-tipo"><option value="">Todas</option><option>Principal</option><option>Secundária</option></select></label></div>
+    <div class="rolagem"><table class="tabela"><thead><tr><th>Missão</th><th>Quem dá</th><th>O que fazer</th></tr></thead><tbody id="q-lista"></tbody></table></div>
+  </section>
+
+  <section class="tela" id="extras">
+    <div class="cab"><div><h2>Extras</h2><p>Respostas de enigmas (toque para revelar), contratados, santuários e dicas gerais.</p></div></div>
+    <div class="grade2 meio" style="margin-top:0">
+      <div class="card"><h3 style="margin-bottom:10px">Enigmas</h3><div id="x-enigmas"></div></div>
+      <div>
+        <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Perguntas do Lord Kilburn</h3><div id="x-kilburn"></div></div>
+        <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Santuários: dia certo de rezar</h3><div id="x-sant"></div></div>
+        <div class="card"><h3 style="margin-bottom:10px">Dicas gerais</h3><ul id="x-dicas" style="margin:0;padding-left:18px;font-size:.9rem"></ul></div>
+      </div>
+    </div>
+    <h3 style="margin:20px 0 10px">Contratados (hirelings)</h3>
+    <div class="rolagem"><table class="tabela"><thead><tr><th>Função</th><th>Quem</th><th>Onde</th><th>O que faz</th></tr></thead><tbody id="x-contr"></tbody></table></div>
+    <p class="pequeno muted" id="fontes" style="margin-top:16px"></p>
+  </section>
+</main>
+
+<footer>
+  <a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a>
+  <span class="versao" id="versao"></span>
+</footer>
+
+<div id="erro" role="alert"><div><img src="img/icon-192.png" alt=""><h2 style="margin:14px 0 6px">Um feitiço deu errado</h2><p class="muted">Algo falhou ao carregar o guia. Tente de novo.</p><button class="btn pri" onclick="location.reload()">Recarregar</button></div></div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+(() => {
+const M = window.MMX, E = window.MMXEngine;
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rk = r => `<span class="rank r${r}">${M.rankSigla[r]}</span>`;
+const sk = s => M.skills[s].nome;
+const img = c => `img/${c}.webp`;
+const loc = m => `${esc(m[2])}${m[3] ? " — " + esc(m[3]) : ""}${m[4] ? ` <span class="coord">(${m[4]})</span>` : ""}`;
+$("#versao").textContent = M.version;
+$("#fontes").textContent = M.fontes;
+
+// ---------- navegação ----------
+const abas = [...document.querySelectorAll("nav.abas button")];
+function ir(aba, push = true) {
+  if (!document.getElementById(aba)) aba = "grupo";
+  abas.forEach(b => b.setAttribute("aria-current", b.dataset.aba === aba ? "page" : "false"));
+  document.querySelectorAll("section.tela").forEach(s => s.classList.toggle("ativa", s.id === aba));
+  if (push) history.replaceState(null, "", "#" + aba);
+  window.scrollTo({ top: 0 });
+}
+abas.forEach(b => b.onclick = () => ir(b.dataset.aba));
+
+// ---------- estado do grupo (fica no aparelho) ----------
+let grupo = [null, null, null, null], builds = [0, 0, 0, 0];
+try { const s = JSON.parse(localStorage.getItem("mmx-grupo") || "null"); if (s) { grupo = s.g; builds = s.b; } } catch {}
+const salvar = () => { try { localStorage.setItem("mmx-grupo", JSON.stringify({ g: grupo, b: builds })); } catch {} };
+
+$("#presets").innerHTML = M.grupos.map((g, i) => `<button class="btn" data-p="${i}" title="${esc(g.txt)}">${esc(g.nome)}</button>`).join("") + `<button class="btn" data-p="limpar">Limpar</button>`;
+$("#presets").onclick = e => {
+  const p = e.target.closest("button")?.dataset.p; if (p == null) return;
+  if (p === "limpar") { grupo = [null, null, null, null]; } else { grupo = [...M.grupos[p].classes]; }
+  builds = [0, 0, 0, 0]; salvar(); renderGrupo();
+};
+$("#paleta").innerHTML = Object.entries(M.classes).map(([k, c]) => `<button class="pc" data-c="${k}"><img src="${img(k)}" alt="" loading="lazy"><b>${c.nome}</b><span>${M.racas[c.raca].nome}</span></button>`).join("");
+$("#paleta").onclick = e => {
+  const k = e.target.closest(".pc")?.dataset.c; if (!k) return;
+  const i = grupo.indexOf(null); if (i < 0) { aviso("O grupo já tem 4. Remova alguém primeiro."); return; }
+  grupo[i] = k; builds[i] = 0; salvar(); renderGrupo();
+};
+
+function renderGrupo() {
+  $("#slots").innerHTML = grupo.map((c, i) => c ? `
+    <div class="slot cheio"><button class="x" data-rm="${i}" aria-label="Remover ${M.classes[c].nome}">✕</button>
+      <img src="${img(c)}" alt="">
+      <span class="nome">${M.classes[c].nome}</span><span class="sub">${M.racas[M.classes[c].raca].nome} · vira ${M.classes[c].promo}</span>
+      <select data-b="${i}" aria-label="Build">${M.classes[c].builds.map((b, j) => `<option value="${j}" ${builds[i] == j ? "selected" : ""}>${esc(b.nome)}</option>`).join("")}</select>
+    </div>` : `<div class="slot"><span class="vazio">Vaga ${i + 1}<br>escolha uma classe abaixo</span></div>`).join("");
+  $("#slots").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { grupo[b.dataset.rm] = null; salvar(); renderGrupo(); });
+  $("#slots").querySelectorAll("[data-b]").forEach(s => s.onchange = () => { builds[s.dataset.b] = +s.value; salvar(); renderGrupo(); });
+
+  const cl = grupo.filter(Boolean);
+  if (!cl.length) {
+    $("#resumo").innerHTML = `<div class="vazio-box">Nenhum personagem ainda.<br>Escolha classes ou use um grupo sugerido.</div>`;
+    $("#chaves").innerHTML = ""; $("#dicas").innerHTML = `<p class="muted pequeno">As sinergias aparecem quando você montar o grupo.</p>`; $("#rota").innerHTML = `<p class="muted pequeno">Os mestres de cada membro aparecem aqui.</p>`; return;
+  }
+  const bs = grupo.map((c, i) => builds[i]).filter((_, i) => grupo[i]);
+  const a = E.analisar(cl, bs);
+  const preset = M.grupos.find(g => g.classes.join() === grupo.join());
+  $("#resumo").innerHTML = `
+    <div class="nota"><div class="anel" style="--p:${a.nota}" data-v="${a.nota}" role="img" aria-label="Nota ${a.nota} de 100"></div>
+      <div><b style="font-family:var(--serif)">Nota do grupo</b><p class="pequeno muted" style="margin:2px 0 0">Cobertura das habilidades-chave + equilíbrio de papéis.</p></div></div>
+    <h3 style="margin:16px 0 6px;font-size:.9rem">Papéis</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(M.papeisNome).map(([p, n]) => `<span class="chip ${a.papeis[p] ? "cobre" : ""}">${n}: ${a.papeis[p] || 0}</span>`).join("")}</div>
+    <h3 style="margin:16px 0 6px;font-size:.9rem">Bônus de raça no grupo</h3>
+    ${Object.entries(a.racas).map(([r, n]) => `<div class="pequeno" style="margin-bottom:6px"><b>${M.racas[r].nome} ×${n}</b><br><span class="muted">${M.racas[r].bonus.join(" · ")}</span></div>`).join("")}
+    ${preset ? `<p class="pequeno" style="margin-top:12px"><b>Contratados sugeridos:</b> ${esc(preset.contratados)}</p><p class="pequeno muted">${esc(preset.txt)}</p>` : `<p class="pequeno muted" style="margin-top:12px">Contrate sempre o Edwin (Erudito) em Seahaven: mais experiência = mais pontos.</p>`}`;
+  $("#chaves").innerHTML = a.chaves.map(k => {
+    const cls = k.ok === 1 ? "s1" : k.ok ? "s06" : "s0", ic = k.ok === 1 ? "✓" : k.ok ? "!" : "✕";
+    const quem = k.quem.length ? k.quem.map(q => M.classes[q.c].nome + (q.build ? "" : " (fora da build)")).join(", ") : (k.semIsso || "Ninguém do grupo aprende.");
+    return `<div class="kc ${cls}"><span class="ic" aria-hidden="true">${ic}</span><div><b>${esc(k.nome)}</b> ${rk(k.rank)}<p>${esc(k.txt)}</p><p><b style="font-size:.78rem;color:var(--txt)">${k.quem.length ? "Quem: " : "Sem isso: "}</b>${esc(quem)}</p></div></div>`;
+  }).join("");
+  $("#dicas").innerHTML = a.dicas.length ? a.dicas.map(d => `<div class="dica ${d.tipo}">${esc(d.t)}</div>`).join("") : `<p class="muted pequeno">Nada de especial a apontar.</p>`;
+  $("#rota").innerHTML = grupo.map((c, i) => {
+    if (!c) return "";
+    const b = M.classes[c].builds[builds[i]];
+    const metas = []; const visto = new Set();
+    b.alvo.forEach(([s, r]) => { for (let x = 2; x <= r; x++) { const k = s + x; if (!visto.has(k)) { visto.add(k); metas.push([s, x]); } } });
+    return `<details><summary>${M.classes[c].nome} — ${esc(b.nome)} <button class="btn" style="margin-left:8px;padding:4px 10px;font-size:.78rem" data-plano="${c}|${builds[i]}">Ver plano</button></summary>
+      <div class="rolagem" style="max-height:none;margin-top:8px"><table class="tabela"><thead><tr><th>Habilidade</th><th>Rank</th><th>Mestre e local</th></tr></thead><tbody>
+      ${metas.map(([s, r]) => M.mestres[s].filter(m => m[0] === r).map(m => `<tr><td>${sk(s)}</td><td>${rk(r)}</td><td><b>${esc(m[1])}</b> — ${loc(m)}</td></tr>`).join("")).join("")}
+      </tbody></table></div></details>`;
+  }).join("");
+  $("#rota").querySelectorAll("[data-plano]").forEach(b => b.onclick = e => { e.preventDefault(); const [c, bi] = b.dataset.plano.split("|"); abrirPlano(c, +bi); });
+}
+
+// ---------- classes ----------
+let classeAberta = null;
+function renderClasses() {
+  const alvo = $("#classes-conteudo");
+  if (!classeAberta) {
+    alvo.innerHTML = Object.entries(M.racas).map(([rk_, r]) => `
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div><h3>${r.nome}</h3><p class="pequeno muted" style="margin:2px 0 0">${esc(r.txt)}</p></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">${r.bonus.map(b => `<span class="chip cobre">${esc(b)}</span>`).join("")}</div></div>
+        <div class="classes-grid">${Object.entries(M.classes).filter(([, c]) => c.raca === rk_).map(([k, c]) => `
+          <button class="cc" data-c="${k}"><img src="${img(k)}" alt="" loading="lazy"><div><b>${c.nome}</b><span>${c.en} → ${c.promo}</span><br><span>${c.papeis.map(p => M.papeisNome[p]).join(" · ")}</span></div></button>`).join("")}</div>
+      </div>`).join("");
+    alvo.querySelectorAll(".cc").forEach(b => b.onclick = () => { classeAberta = b.dataset.c; renderClasses(); window.scrollTo({ top: 0 }); });
+    return;
+  }
+  const k = classeAberta, c = M.classes[k], r = M.racas[c.raca];
+  const promo = M.promocoes.find(p => p.classe === k);
+  const capList = (lst, nv) => `<div class="card"><b>${rk(nv)} ${M.rankNome[nv]}</b><ul>${lst.map(s => `<li>${sk(s)}</li>`).join("")}</ul></div>`;
+  alvo.innerHTML = `
+    <button class="btn" id="voltar" style="margin-bottom:14px">← Todas as classes</button>
+    <div class="det">
+      <div><img class="arte" src="${img(k)}" alt="${c.nome}"><div class="card" style="margin-top:10px"><b>${r.nome}</b><ul class="pequeno" style="margin:6px 0 0;padding-left:18px">${r.bonus.map(b => `<li>${esc(b)}</li>`).join("")}</ul></div></div>
+      <div>
+        <h2>${c.nome} <span class="muted" style="font-size:.9rem">(${c.en})</span></h2>
+        <p class="muted" style="margin:4px 0 10px">${esc(c.lore)}</p>
+        <p>${esc(c.resumo)}</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px">${c.papeis.map(p => `<span class="chip cobre">${M.papeisNome[p]}</span>`).join("")}</div>
+        <h3 style="margin-bottom:8px">Até onde cada habilidade chega</h3>
+        <div class="caps">${capList(c.caps.G, 4)}${capList(c.caps.M, 3)}${capList(c.caps.E, 2)}</div>
+        <h3 style="margin:18px 0 8px">Promoção: ${c.promo}</h3>
+        <ul class="pequeno" style="margin:0 0 8px;padding-left:18px">${c.habPromo.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+        ${promo ? `<details><summary>Missão de promoção — ${esc(promo.quem)}</summary><ol>${promo.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol></details>` : ""}
+        <h3 style="margin:18px 0 8px">Builds recomendadas</h3>
+        ${c.builds.map((b, i) => `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(b.nome)}</b><button class="btn" data-plano="${i}" style="padding:4px 10px;font-size:.8rem">Plano de evolução</button></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${final(b).map(([s, r]) => `<span class="chip">${sk(s)} ${rk(r)}</span>`).join("")}</div>
+          <p class="pequeno" style="margin:0"><b>Atributos por nível (4 pontos):</b> ${esc(b.attr)}</p><p class="pequeno muted" style="margin:2px 0 0">${esc(b.dica)}</p></div>`).join("")}
+      </div>
+    </div>`;
+  $("#voltar").onclick = () => { classeAberta = null; renderClasses(); };
+  alvo.querySelectorAll("[data-plano]").forEach(b => b.onclick = () => abrirPlano(k, +b.dataset.plano));
+}
+function final(b) { const m = {}; b.alvo.forEach(([s, r]) => m[s] = Math.max(m[s] || 0, r)); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+
+// ---------- evolução ----------
+$("#ev-classe").innerHTML = Object.entries(M.classes).map(([k, c]) => `<option value="${k}">${c.nome} (${M.racas[c.raca].nome})</option>`).join("");
+function abrirPlano(c, b) { $("#ev-classe").value = c; preencherBuilds(); $("#ev-build").value = b; renderEvolucao(); ir("evolucao"); }
+function preencherBuilds() { const c = M.classes[$("#ev-classe").value]; $("#ev-build").innerHTML = c.builds.map((b, i) => `<option value="${i}">${esc(b.nome)}</option>`).join(""); }
+["#ev-classe"].forEach(s => $(s).onchange = () => { preencherBuilds(); renderEvolucao(); });
+["#ev-build", "#ev-pts", "#ev-max"].forEach(s => $(s).onchange = renderEvolucao);
+function renderEvolucao() {
+  const k = $("#ev-classe").value, bi = +$("#ev-build").value || 0;
+  const pts = Math.min(6, Math.max(1, +$("#ev-pts").value || 3)), max = Math.min(40, Math.max(5, +$("#ev-max").value || 30));
+  const c = M.classes[k], p = E.plano(k, bi, pts, max), b = c.builds[bi];
+  const skills = final(b).map(([s]) => s);
+  const pendentes = p.metas.filter(m => !m.nivel);
+  $("#ev-conteudo").innerHTML = `
+    <div class="grade2" style="margin-top:0">
+      <div>
+        <div class="card" style="margin-bottom:16px;display:flex;gap:12px;align-items:center"><img src="${img(k)}" alt="" style="width:80px;height:80px;object-fit:contain"><div><b style="font-family:var(--serif)">${c.nome}</b><br><span class="pequeno muted">${esc(b.nome)} · vira ${c.promo}</span></div></div>
+        <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:6px">Atributos</h3><p class="pequeno" style="margin:0">A cada nível você ganha <b>4 pontos de atributo</b>: <b>${esc(b.attr)}</b>.</p><p class="pequeno muted" style="margin:6px 0 0">${esc(b.dica)}</p></div>
+        <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">No nível ${max}</h3><div class="barras">${skills.map(s => {
+          const v = p.final[s] || 0, t = p.treinado[s] || 0; return `<div class="barra"><span>${sk(s)}</span><span class="t"><i style="width:${v / 25 * 100}%"></i></span><span>${v}/25 ${t ? rk(t) : ""}</span></div>`; }).join("")}</div>
+          <p class="pequeno muted" style="margin:10px 0 0">Marcas na barra: Expert (7) e Master (15).</p></div>
+        <div class="card"><h3 style="margin-bottom:8px">Metas da build</h3><table class="tabela"><tbody>${p.metas.filter(m => m.rank > 1).map(m => `<tr><td>${sk(m.skill)}</td><td>${rk(m.rank)}</td><td>${m.nivel ? "nível " + m.nivel : `<span style="color:var(--aviso)">depois do ${max}</span>`}</td></tr>`).join("")}</tbody></table>
+          ${pendentes.length ? `<p class="pequeno muted" style="margin:8px 0 0">Com ${pts} pontos por nível nem tudo cabe até o nível ${max}. Itens de equipamento e livros de skill ajudam a fechar.</p>` : ""}</div>
+      </div>
+      <div><h3 style="margin-bottom:10px">Nível a nível</h3><div class="timeline">${p.niveis.map(n => {
+        const g = Object.entries(n.gastos);
+        return `<div class="lv ${n.treinos.length ? "marco" : ""}"><span class="n">Nv ${n.nivel}</span><div>
+          <div class="pts">${n.nivel === 1 ? "Criação: 1 ponto em " + g.map(([s]) => sk(s)).join(", ") + (c.raca === "human" ? " (Humano: +2 pontos do Aprendiz Rápido)" : "") + ". Se sobrar, 1 ponto em Arco ou Besta." : g.length ? g.map(([s, v]) => `+${v} ${sk(s)} <span class="muted">(${n.val[s]})</span>`).join(" · ") : `<span class="muted">Guarde os pontos</span>`}${n.sobra ? ` <span class="muted">· sobram ${n.sobra}</span>` : ""}</div>
+          ${n.treinos.map(t => `<div class="tr">Treinar ${sk(t.skill)} ${rk(t.rank)} com <b>${esc(t.mestre[1])}</b> — ${loc(t.mestre)}</div>`).join("")}
+        </div></div>`; }).join("")}</div>
+        <p class="pequeno muted" style="margin-top:10px">Os níveis de treino são estimativas: dependem de quando você chega a cada cidade (Seahaven ~12, The Crag ~14, Karthal ~19) e de concluir a promoção para Grão-Mestre.</p></div>
+    </div>`;
+}
+
+// ---------- mestres ----------
+function renderMestres() {
+  const q = $("#m-busca").value.trim().toLowerCase(), t = $("#m-tipo").value;
+  const itens = Object.entries(M.mestres).filter(([s, ms]) => {
+    if (t && M.skills[s].tipo !== t) return false;
+    if (!q) return true;
+    return (M.skills[s].nome + " " + M.skills[s].en + " " + ms.flat().join(" ")).toLowerCase().includes(q);
+  });
+  $("#m-lista").innerHTML = itens.length ? itens.map(([s, ms]) => `
+    <div class="card"><h3>${sk(s)} <span class="muted pequeno" style="font-family:var(--sans)">${M.skills[s].en}</span></h3>
+      <div style="margin-top:8px">${ms.map(m => `<div class="mestre-linha">${rk(m[0])}<div><b style="color:var(--txt)">${esc(m[1])}</b><br>${loc(m)}${M.skills[s].efeito[m[0]] ? `<br><span style="color:var(--txt3)">Ganha: ${esc(M.skills[s].efeito[m[0]])}</span>` : ""}</div></div>`).join("")}</div>
+      <p class="pequeno muted" style="margin:8px 0 0">Classes com GM: ${Object.entries(M.classes).filter(([, c]) => c.caps.G.includes(s)).map(([, c]) => c.nome).join(", ") || "nenhuma"}</p>
+    </div>`).join("") : `<div class="vazio-box card">Nenhum mestre encontrado para "${esc(q)}".</div>`;
+}
+$("#m-busca").oninput = renderMestres; $("#m-tipo").onchange = renderMestres;
+
+// ---------- missões ----------
+$("#q-promo").innerHTML = M.promocoes.map(p => { const c = M.classes[p.classe]; return `<details><summary>${c.nome} → ${c.promo} <span class="muted pequeno">· ${esc(p.quem)}</span></summary><ol>${p.passos.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`; }).join("");
+$("#q-gm").innerHTML = M.missoesGM.map(g => `<details><summary>${sk(g.skill)} ${rk(4)} <span class="muted pequeno">· ${esc(g.quem)} — ${esc(g.onde)}</span></summary><ol>${g.passos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>${g.obs ? `<p class="pequeno muted" style="margin:4px 0 0">${esc(g.obs)}</p>` : ""}</details>`).join("");
+function renderQuests() {
+  const q = $("#q-busca").value.trim().toLowerCase(), t = $("#q-tipo").value;
+  const l = M.missoes.filter(m => (!t || m[0] === t) && (!q || m.join(" ").toLowerCase().includes(q)));
+  $("#q-lista").innerHTML = l.length ? l.map(m => `<tr><td><b>${esc(m[1])}</b><br><span class="chip">${m[0]}</span></td><td>${esc(m[2])}</td><td>${esc(m[3])}</td></tr>`).join("") : `<tr><td colspan="3" class="muted">Nenhuma missão encontrada.</td></tr>`;
+}
+$("#q-busca").oninput = renderQuests; $("#q-tipo").onchange = renderQuests;
+
+// ---------- extras ----------
+const revela = r => `<span class="resp esconde" tabindex="0" role="button" aria-label="Revelar resposta">${esc(r)}</span>`;
+$("#x-enigmas").innerHTML = M.enigmas.map(e => `<div style="padding:8px 0;border-top:1px solid var(--linha)"><span class="chip">${esc(e[0])}</span><p class="pequeno" style="margin:4px 0">${esc(e[1])}</p>${revela(e[2])}</div>`).join("");
+$("#x-kilburn").innerHTML = `<table class="tabela"><tbody>${M.kilburn.map(k => `<tr><td>${esc(k[0])}</td><td>${revela(k[1])}</td></tr>`).join("")}</tbody></table>`;
+$("#x-sant").innerHTML = `<table class="tabela"><tbody>${M.santuarios.map(s => `<tr><td>Santuário de ${esc(s[0])}</td><td class="resp">${s[1]}</td></tr>`).join("")}</tbody></table><p class="pequeno muted" style="margin:6px 0 0">Ordem da semana: Ashda, Malda, Elda, Arda, Sylada, Shalda, Ylda.</p>`;
+$("#x-dicas").innerHTML = M.dicas.map(d => `<li style="margin-bottom:6px">${esc(d)}</li>`).join("");
+$("#x-contr").innerHTML = M.contratados.map(c => `<tr><td>${esc(c[0])}</td><td><b>${esc(c[1])}</b></td><td>${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join("");
+document.addEventListener("click", e => { const r = e.target.closest(".esconde"); if (r) r.classList.toggle("mostra"); });
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("esconde")) { e.preventDefault(); e.target.classList.toggle("mostra"); } });
+
+// ---------- aviso curto ----------
+function aviso(t, acao) {
+  document.querySelector(".aviso-topo")?.remove();
+  const d = document.createElement("div"); d.className = "aviso-topo"; d.setAttribute("role", "status");
+  d.innerHTML = `<span>${esc(t)}</span>`;
+  if (acao) { const b = document.createElement("button"); b.className = "btn pri"; b.textContent = acao.txt; b.onclick = acao.fn; d.append(b); }
+  else setTimeout(() => d.remove(), 3500);
+  document.body.append(d);
+}
+
+// ---------- PWA: service worker + aviso de nova versão ----------
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    const avisar = w => aviso("Nova versão do guia disponível.", { txt: "Atualizar", fn: () => w.postMessage("pular") });
+    if (reg.waiting && navigator.serviceWorker.controller) avisar(reg.waiting);
+    reg.addEventListener("updatefound", () => { const w = reg.installing; w?.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) avisar(w); }); });
+  }).catch(() => {});
+  let recarregou = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recarregou) { recarregou = true; location.reload(); } });
+}
+
+renderGrupo(); renderClasses(); preencherBuilds(); renderEvolucao(); renderMestres(); renderQuests();
+ir((location.hash || "#grupo").slice(1), false);
+window.addEventListener("hashchange", () => ir(location.hash.slice(1), false));
+})();
+window.addEventListener("error", () => document.getElementById("erro").classList.add("on"));
+</script>
+</body>
+</html>

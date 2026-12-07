@@ -1,0 +1,17 @@
+{
+  "name": "Guia MMX Legacy",
+  "short_name": "Guia MMX",
+  "description": "Monte seu grupo, ache os mestres e planeje a evolução em Might & Magic X Legacy.",
+  "start_url": "./#grupo",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1511",
+  "theme_color": "#121a15",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
