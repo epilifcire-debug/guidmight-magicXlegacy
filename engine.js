@@ -93,7 +93,7 @@
     if (has("runepriest") && has("freemage")) ok("Runepriest + Mago Livre é a dupla de magos recomendada: Fogo/Terra/Luz de um lado, Prime/Água/Negra do outro.");
     if (has("druid") && (has("runepriest") || has("freemage"))) av("O Druida rende mais como mago ÚNICO. Com dois magos, o guia prefere Runepriest + Mago Livre.");
     if (has("shaman") && !has("runepriest")) av("O Xamã não tem Prime (sem Identify) nem Magia Negra. Só vale ao lado de um Runepriest com Fogo GM, Luz Master e Prime Expert.");
-    if ((has("barbarian") || has("mercenary")) && has("freemage") && !has("bladedancer") && !has("ranger")) av("Grupo de duas mãos: o Druida costuma ser melhor mago que o Mago Livre (o Agony precisa de muitos golpes).");
+    if ((has("barbarian") || has("mercenary")) && has("freemage") && !has("bladedancer") && !has("ranger") && !has("runepriest")) av("Grupo de duas mãos: o Druida costuma ser melhor mago que o Mago Livre (o Agony precisa de muitos golpes).");
     if (has("barbarian") && has("defender")) ok("Bárbaro + Defensor: dê a relíquia de maça de uma mão ao Defensor e use lança de duas mãos no Bárbaro.");
     if (frente < 2 && cl.length >= 3) av("Pouca linha de frente: no máximo 1 personagem de corpo a corpo. Emboscadas vão castigar os magos.");
     if (!papeis.mago && cl.length >= 3) av("Nenhum mago: faltam buffs essenciais (Liquid Membrane, Stone Skin, Identify).");

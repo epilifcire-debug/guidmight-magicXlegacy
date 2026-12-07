@@ -1,6 +1,6 @@
 // Banco de dados do Guia MMX Legacy — montado a partir dos arquivos enviados (Introduction, Walkthrough, Skills & Trainers, Quests…)
 window.MMX = {
-version: "v1.0.1",
+version: "v1.0.2",
 fontes: "Dados conferidos entre: Walkthrough de r.c. bohn (2014), guia de builds da Steam (Introduction), game-maps.com, gamepressure.com, FAQ de Jake Zahn (v1.5) e lista de treinadores da Steam. Em caso de conflito vale o que 2+ fontes confirmam.",
 ptsPorNivel: 3,
 rankPts: { 1: 1, 2: 7, 3: 15, 4: 25 }, // Novato, Expert, Master, Grão-Mestre
@@ -221,6 +221,7 @@ grupos: [
   { nome: "Equilibrado", classes: ["defender","barbarian","bladedancer","druid"], contratados: "Spike, Edwin/Haji", txt: "Sem depender do Agony. Bárbaro bate forte uma vez; Flawless Assault do Defensor garante o golpe. O Druida segura os buffs (planeje antes dos chefes)." },
   { nome: "Híbrido à distância", classes: ["scout","ranger","runepriest","freemage"], contratados: "Zhin, Edwin/Haji", txt: "Besta/arco/feitiços antes do inimigo chegar; Machado GM e Adaga GM quando chegar. Sem tanque: proteja o Runepriest. Os dois magos devem fazer Foco Expert até o nível 5-6." },
   { nome: "Grupo do Walkthrough", classes: ["bladedancer","runepriest","freemage","crusader"], contratados: "Edwin", txt: "O grupo favorito do autor do walkthrough: Dançarino (Espada/Duas Armas/Esquiva GM), Runepriest (Fogo/Foco/Terra GM), Mago Livre (Negra/Ar/Prime/Água) e Cruzado (Luz/Espada)." },
+  { nome: "Orcs + Magos", classes: ["hunter","barbarian","runepriest","freemage"], builds: [0,0,0,1], contratados: "Edwin/Haji, Spike", txt: "Dois orcs na frente (Feroz: +20 de dano crítico; Indomável: 20% de chance de ignorar status) e a dupla de magos recomendada atrás. O Runepriest cuida de Fogo, Terra e Luz (cura e ressurreição); o Mago Livre de Prime, Água e Sleep. O Caçador puxa magos inimigos com o Arpão; o Bárbaro bate forte com lança de duas mãos." },
   { nome: "Totalmente à distância", classes: ["ranger","ranger","scout","druid"], contratados: "Edwin", txt: "Sugestão do guia do von_Muir: 2 Patrulheiros, 1 Batedor e 1 Druida utilitário. Sobram pontos para Resistência, Esquiva e Disciplina Arcana." }
 ],
 

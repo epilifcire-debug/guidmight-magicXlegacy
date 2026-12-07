@@ -276,8 +276,8 @@ const salvar = () => { try { localStorage.setItem("mmx-grupo", JSON.stringify({ 
 $("#presets").innerHTML = M.grupos.map((g, i) => `<button class="btn" data-p="${i}" title="${esc(g.txt)}">${esc(g.nome)}</button>`).join("") + `<button class="btn" data-p="limpar">Limpar</button>`;
 $("#presets").onclick = e => {
   const p = e.target.closest("button")?.dataset.p; if (p == null) return;
-  if (p === "limpar") { grupo = [null, null, null, null]; } else { grupo = [...M.grupos[p].classes]; }
-  builds = [0, 0, 0, 0]; salvar(); renderGrupo();
+  grupo = p === "limpar" ? [null, null, null, null] : [...M.grupos[p].classes];
+  builds = p === "limpar" ? [0, 0, 0, 0] : [...(M.grupos[p].builds || [0, 0, 0, 0])]; salvar(); renderGrupo();
 };
 $("#paleta").innerHTML = Object.entries(M.classes).map(([k, c]) => `<button class="pc" data-c="${k}"><img src="${img(k)}" alt="" loading="lazy"><b>${c.nome}</b><span>${M.racas[c.raca].nome}</span></button>`).join("");
 $("#paleta").onclick = e => {

@@ -26,4 +26,8 @@ const a = E.analisar(["crusader", "bladedancer", "ranger", "freemage"]);
 console.log("Grupo Duas Armas nota", a.nota, a.dicas.map(d => d.tipo).join(","));
 assert(a.nota > 70);
 assert(E.analisar([]).nota === 0);
+const o = E.analisar(["hunter","barbarian","runepriest","freemage"], [0,0,0,1]);
+assert(!o.dicas.some(d => d.t.startsWith("Grupo de duas mãos")), "com Runepriest não deve sugerir trocar o Mago Livre");
+assert(o.nota >= 90);
+for (const g of M.grupos) if (g.builds) g.builds.forEach((b, i) => assert(M.classes[g.classes[i]].builds[b], g.nome + ": build inexistente"));
 console.log("OK");
