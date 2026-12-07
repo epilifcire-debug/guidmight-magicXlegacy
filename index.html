@@ -201,8 +201,9 @@ footer a{color:var(--txt2);text-decoration:none} footer a:hover{color:var(--cobr
 
   <section class="tela" id="evolucao">
     <div class="cab"><div><h2>Plano de evolução</h2><p>Nível a nível: onde pôr os pontos de habilidade, quando treinar cada rank e com quem. Expert pede 7 pontos, Master 15 e Grão-Mestre 25.</p></div></div>
+    <p class="pequeno muted" id="ev-grupo" style="margin:-6px 0 12px"></p>
     <div class="filtros">
-      <label class="campo">Classe<select id="ev-classe"></select></label>
+      <label class="campo">Personagem<select id="ev-classe"></select></label>
       <label class="campo">Build<select id="ev-build"></select></label>
       <label class="campo">Pontos por nível<input type="number" id="ev-pts" min="1" max="6" value="3" style="width:90px"></label>
       <label class="campo">Até o nível<input type="number" id="ev-max" min="5" max="40" value="30" style="width:90px"></label>
@@ -294,6 +295,7 @@ $("#paleta").onclick = e => {
   grupo[i] = k; builds[i] = 0; salvar(); renderGrupo();
 };
 
+function atualizaEvolucao() { if (!$("#ev-classe")) return; listaEvolucao(); renderEvolucao(); }
 function renderGrupo() {
   $("#slots").innerHTML = grupo.map((c, i) => c ? `
     <div class="slot cheio"><button class="x" data-rm="${i}" aria-label="Remover ${M.classes[c].nome}">✕</button>
@@ -307,7 +309,7 @@ function renderGrupo() {
   const cl = grupo.filter(Boolean);
   if (!cl.length) {
     $("#resumo").innerHTML = `<div class="vazio-box">Nenhum personagem ainda.<br>Escolha classes ou use um grupo sugerido.</div>`;
-    $("#chaves").innerHTML = ""; $("#atos").innerHTML = `<p class="muted pequeno">Monte o grupo para ver os contratados de cada ato.</p>`; $("#dicas").innerHTML = `<p class="muted pequeno">As sinergias aparecem quando você montar o grupo.</p>`; $("#rota").innerHTML = `<p class="muted pequeno">Os mestres de cada membro aparecem aqui.</p>`; return;
+    $("#chaves").innerHTML = ""; $("#atos").innerHTML = `<p class="muted pequeno">Monte o grupo para ver os contratados de cada ato.</p>`; $("#dicas").innerHTML = `<p class="muted pequeno">As sinergias aparecem quando você montar o grupo.</p>`; $("#rota").innerHTML = `<p class="muted pequeno">Os mestres de cada membro aparecem aqui.</p>`; atualizaEvolucao(); return;
   }
   const bs = grupo.map((c, i) => builds[i]).filter((_, i) => grupo[i]);
   const a = E.analisar(cl, bs);
@@ -339,6 +341,7 @@ function renderGrupo() {
       </tbody></table></div></details>`;
   }).join("");
   $("#rota").querySelectorAll("[data-plano]").forEach(b => b.onclick = e => { e.preventDefault(); const [c, bi] = b.dataset.plano.split("|"); abrirPlano(c, +bi); });
+  atualizaEvolucao();
 }
 
 // ---------- classes ----------
@@ -385,13 +388,44 @@ function renderClasses() {
 function final(b) { const m = {}; b.alvo.forEach(([s, r]) => m[s] = Math.max(m[s] || 0, r)); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
 
 // ---------- evolução ----------
-$("#ev-classe").innerHTML = Object.entries(M.classes).map(([k, c]) => `<option value="${k}">${c.nome} (${M.racas[c.raca].nome})</option>`).join("");
-function abrirPlano(c, b) { $("#ev-classe").value = c; preencherBuilds(); $("#ev-build").value = b; renderEvolucao(); ir("evolucao"); }
-function preencherBuilds() { const c = M.classes[$("#ev-classe").value]; $("#ev-build").innerHTML = c.builds.map((b, i) => `<option value="${i}">${esc(b.nome)}</option>`).join(""); }
-["#ev-classe"].forEach(s => $(s).onchange = () => { preencherBuilds(); renderEvolucao(); });
-["#ev-build", "#ev-pts", "#ev-max"].forEach(s => $(s).onchange = renderEvolucao);
+// Evolução: com grupo montado, a lista mostra só os membros (valor "g:<vaga>") e a build fica ligada à do grupo.
+let evTodas = false;
+const temGrupo = () => grupo.some(Boolean);
+const evSel = () => { const v = $("#ev-classe").value || ""; return v.startsWith("g:") ? { slot: +v.slice(2), c: grupo[+v.slice(2)] } : { slot: null, c: v }; };
+function listaEvolucao(manter) {
+  const antes = manter ?? $("#ev-classe").value;
+  const doGrupo = temGrupo() && !evTodas;
+  $("#ev-classe").innerHTML = doGrupo
+    ? grupo.map((c, i) => c ? `<option value="g:${i}">${M.classes[c].nome} (${M.racas[M.classes[c].raca].nome}) · vaga ${i + 1}</option>` : "").join("") + `<option value="todas">Ver todas as classes…</option>`
+    : (temGrupo() ? `<option value="grupo">← Só o meu grupo</option>` : "") + Object.entries(M.classes).map(([k, c]) => `<option value="${k}">${c.nome} (${M.racas[c.raca].nome})</option>`).join("");
+  const opts = [...$("#ev-classe").options].map(o => o.value);
+  $("#ev-classe").value = opts.includes(antes) ? antes : opts.find(v => v.startsWith("g:")) || opts.find(v => M.classes[v]);
+  $("#ev-grupo").innerHTML = doGrupo ? `Grupo salvo: ${grupo.filter(Boolean).map(c => M.classes[c].nome).join(", ")}. A build é a mesma escolhida na aba Grupo.` : temGrupo() ? "Vendo todas as classes. Escolha “Só o meu grupo” para voltar." : "Monte um grupo na aba Grupo para ver aqui só os seus personagens.";
+  preencherBuilds();
+}
+function abrirPlano(c, b) {
+  const slot = grupo.findIndex((g, i) => g === c && builds[i] === b), slotC = grupo.indexOf(c);
+  const s = slot >= 0 ? slot : slotC;
+  evTodas = s < 0;
+  listaEvolucao(s >= 0 ? "g:" + s : c);
+  if (s >= 0 && slot < 0) { builds[s] = b; salvar(); renderGrupo(); }
+  $("#ev-build").value = b; renderEvolucao(); ir("evolucao");
+}
+function preencherBuilds() {
+  const { slot, c } = evSel(); if (!c) return;
+  $("#ev-build").innerHTML = M.classes[c].builds.map((b, i) => `<option value="${i}">${esc(b.nome)}</option>`).join("");
+  if (slot != null) $("#ev-build").value = builds[slot];
+}
+$("#ev-classe").onchange = () => {
+  const v = $("#ev-classe").value;
+  if (v === "todas" || v === "grupo") { evTodas = v === "todas"; listaEvolucao(""); } else preencherBuilds();
+  renderEvolucao();
+};
+$("#ev-build").onchange = () => { const { slot } = evSel(); if (slot != null) { builds[slot] = +$("#ev-build").value; salvar(); renderGrupo(); } renderEvolucao(); };
+["#ev-pts", "#ev-max"].forEach(s => $(s).onchange = renderEvolucao);
 function renderEvolucao() {
-  const k = $("#ev-classe").value, bi = +$("#ev-build").value || 0;
+  const k = evSel().c, bi = +$("#ev-build").value || 0;
+  if (!k) { $("#ev-conteudo").innerHTML = ""; return; }
   const pts = Math.min(6, Math.max(1, +$("#ev-pts").value || 3)), max = Math.min(40, Math.max(5, +$("#ev-max").value || 30));
   const c = M.classes[k], p = E.plano(k, bi, pts, max), b = c.builds[bi];
   const skills = final(b).map(([s]) => s);
@@ -474,7 +508,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recarregou) { recarregou = true; location.reload(); } });
 }
 
-renderGrupo(); renderClasses(); preencherBuilds(); renderEvolucao(); renderMestres(); renderQuests();
+renderGrupo(); renderClasses(); renderMestres(); renderQuests();
 ir((location.hash || "#grupo").slice(1), false);
 window.addEventListener("hashchange", () => ir(location.hash.slice(1), false));
 const topo = document.querySelector("header.topo"), marcaTopo = () => topo.classList.toggle("rolou", scrollY > 8);
