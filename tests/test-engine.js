@@ -10,7 +10,7 @@ for (const c of Object.keys(M.classes)) {
     for (const [s, r] of b.alvo) assert(E.capRank(c, s) >= r, `${c} build ${i}: ${s} ${r} acima do limite da classe`);
     const p = E.plano(c, i);
     let total = 0; p.niveis.forEach(n => Object.values(n.gastos).forEach(v => total += v));
-    assert(total <= 3 * 29 + 4 + 2, `${c}: gastou ${total}`);
+    assert(total <= 3 * 29, `${c}: gastou ${total}`);
     for (const s in p.final) assert(p.final[s] <= 25, "passou de 25");
     // nunca passa do teto sem treino
     for (const n of p.niveis) for (const s in n.val) { const t = p.treinado[s]; assert(n.val[s] <= 25); }
@@ -36,4 +36,12 @@ assert.deepStrictEqual(ca.map(a => a.escolhidos.map(h => h.h).join("+")), ["Keng
 const semCura = E.contratadosPorAto(E.analisar(["barbarian","hunter","mercenary","bladedancer"]));
 assert(semCura[1].escolhidos.some(h => h.h === "Alesia"), "sem Ressurreição deve sugerir Alesia");
 assert(semCura[2].escolhidos.some(h => h.h === "Karim") || semCura[2].escolhidos.some(h => h.h === "Alesia"));
+for (const c of Object.keys(M.classes)) {
+  const C = M.classes[c], n = C.raca === "human" ? 4 : 2;
+  assert(C.fixas.length === 2 && C.fixas.every(s => E.capRank(c, s) > 0), c + ": fixas fora da classe");
+  C.builds.forEach((b, i) => { const es = E.escolhasIniciais(c, i);
+    assert.strictEqual(es.length, n, `${c}/${i}: ${es.length} escolhas`);
+    assert(es.every(s => E.capRank(c, s) > 0 && !C.fixas.includes(s)), `${c}/${i}: escolha inválida ${es}`);
+    assert.strictEqual(new Set(es).size, n, `${c}/${i}: escolha repetida`); });
+}
 console.log("OK");

@@ -376,6 +376,7 @@ function renderClasses() {
         <h3 style="margin:18px 0 8px">Promoção: ${c.promo}</h3>
         <ul class="pequeno" style="margin:0 0 8px;padding-left:18px">${c.habPromo.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
         ${promo ? `<details><summary>Missão de promoção — ${esc(promo.quem)}</summary><ol>${promo.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol></details>` : ""}
+        <div style="margin-top:18px">${cardInicio(k, 0, true)}</div>
         <h3 style="margin:18px 0 8px">Builds recomendadas</h3>
         ${c.builds.map((b, i) => `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(b.nome)}</b><button class="btn" data-plano="${i}" style="padding:4px 10px;font-size:.8rem">Plano de evolução</button></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${final(b).map(([s, r]) => `<span class="chip">${sk(s)} ${rk(r)}</span>`).join("")}</div>
@@ -384,6 +385,20 @@ function renderClasses() {
     </div>`;
   $("#voltar").onclick = () => { classeAberta = null; renderClasses(); };
   alvo.querySelectorAll("[data-plano]").forEach(b => b.onclick = () => abrirPlano(k, +b.dataset.plano));
+}
+// Criação do personagem: fixas da classe, escolhas da build, pontos de atributo e exemplo real quando houver.
+function cardInicio(k, bi, todasBuilds) {
+  const c = M.classes[k], n = c.raca === "human" ? M.criacao.escolhasHumano : M.criacao.escolhas, ex = M.exemplosCriacao[k];
+  const escolhas = todasBuilds
+    ? c.builds.map((b, i) => `<div class="pequeno" style="margin-top:4px"><span class="muted">${esc(b.nome)}:</span> ${E.escolhasIniciais(k, i).map(sk).join(", ")}${b.inicio ? ' <span class="chip">do guia</span>' : ""}</div>`).join("")
+    : `<p style="margin:4px 0 0"><b>${E.escolhasIniciais(k, bi).map(sk).join(", ")}</b>${c.builds[bi].inicio ? ' <span class="chip">do guia</span>' : ""}</p>`;
+  const nomes = M.atributos;
+  return `<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:8px">Começo (criação do personagem)</h3>
+    <p class="pequeno" style="margin:0"><b>Habilidades fixas da classe</b> (já vêm com 1 ponto, não dá para trocar): ${c.fixas.map(s => `<span class="chip">${sk(s)}</span>`).join(" ")}</p>
+    <p class="pequeno" style="margin:10px 0 0"><b>Você escolhe ${n}</b>${c.raca === "human" ? " (Humano: +2 pelo Aprendiz Rápido)" : ""}, cada uma com 1 ponto:</p>${escolhas}
+    <p class="pequeno" style="margin:10px 0 0"><b>${M.criacao.atributos} pontos de atributo</b> para distribuir. Os valores base não podem baixar. Siga a mesma linha da build: <b>${esc(c.builds[bi].attr)}</b>.</p>
+    ${ex ? `<p class="pequeno muted" style="margin:8px 0 0">Exemplo real do Walkthrough (após os 5 pontos): Vida ${ex.vida}, Mana ${ex.mana} · ${Object.entries(nomes).map(([a, t]) => `${t} ${ex[a]}`).join(" · ")}</p>` : ""}
+  </div>`;
 }
 function final(b) { const m = {}; b.alvo.forEach(([s, r]) => m[s] = Math.max(m[s] || 0, r)); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
 
@@ -434,6 +449,7 @@ function renderEvolucao() {
     <div class="grade2" style="margin-top:0">
       <div>
         <div class="card" style="margin-bottom:16px;display:flex;gap:12px;align-items:center"><img src="${img(k)}" alt="" style="width:80px;height:80px;object-fit:contain"><div><b style="font-family:var(--serif)">${c.nome}</b><br><span class="pequeno muted">${esc(b.nome)} · vira ${c.promo}</span></div></div>
+        ${cardInicio(k, bi)}
         <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:6px">Atributos</h3><p class="pequeno" style="margin:0">A cada nível você ganha <b>4 pontos de atributo</b>: <b>${esc(b.attr)}</b>.</p><p class="pequeno muted" style="margin:6px 0 0">${esc(b.dica)}</p></div>
         <div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">No nível ${max}</h3><div class="barras">${skills.map(s => {
           const v = p.final[s] || 0, t = p.treinado[s] || 0; return `<div class="barra"><span>${sk(s)}</span><span class="t"><i style="width:${v / 25 * 100}%"></i></span><span>${v}/25 ${t ? rk(t) : ""}</span></div>`; }).join("")}</div>
@@ -444,7 +460,7 @@ function renderEvolucao() {
       <div><h3 style="margin-bottom:10px">Nível a nível</h3><div class="timeline">${p.niveis.map(n => {
         const g = Object.entries(n.gastos);
         return `<div class="lv ${n.treinos.length ? "marco" : ""}"><span class="n">Nv ${n.nivel}</span><div>
-          <div class="pts">${n.nivel === 1 ? "Criação: 1 ponto em " + g.map(([s]) => sk(s)).join(", ") + (c.raca === "human" ? " (Humano: +2 pontos do Aprendiz Rápido)" : "") + ". Se sobrar, 1 ponto em Arco ou Besta." : g.length ? g.map(([s, v]) => `+${v} ${sk(s)} <span class="muted">(${n.val[s]})</span>`).join(" · ") : `<span class="muted">Guarde os pontos</span>`}${n.sobra ? ` <span class="muted">· sobram ${n.sobra}</span>` : ""}</div>
+          <div class="pts">${n.nivel === 1 ? `<b>Criação</b> · já vêm com 1 ponto: ${n.fixas.map(sk).join(", ")} · você escolhe${c.raca === "human" ? " 4 (Aprendiz Rápido)" : " 2"}: <b>${n.escolhas.map(sk).join(", ")}</b> · ${M.criacao.atributos} pontos de atributo` : g.length ? g.map(([s, v]) => `+${v} ${sk(s)} <span class="muted">(${n.val[s]})</span>`).join(" · ") : `<span class="muted">Guarde os pontos</span>`}${n.sobra ? ` <span class="muted">· sobram ${n.sobra}</span>` : ""}</div>
           ${n.treinos.map(t => `<div class="tr">Treinar ${sk(t.skill)} ${rk(t.rank)} com <b>${esc(t.mestre[1])}</b> — ${loc(t.mestre)}</div>`).join("")}
         </div></div>`; }).join("")}</div>
         <p class="pequeno muted" style="margin-top:10px">Os níveis de treino são estimativas: dependem de quando você chega a cada cidade (Seahaven ~12, The Crag ~14, Karthal ~19) e de concluir a promoção para Grão-Mestre.</p></div>

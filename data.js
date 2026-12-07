@@ -1,8 +1,16 @@
 // Banco de dados do Guia MMX Legacy — montado a partir dos arquivos enviados (Introduction, Walkthrough, Skills & Trainers, Quests…)
 window.MMX = {
-version: "v1.0.5",
+version: "v1.0.6",
 fontes: "Dados conferidos entre: Walkthrough de r.c. bohn (2014), guia de builds da Steam (Introduction), game-maps.com, gamepressure.com, FAQ de Jake Zahn (v1.5) e lista de treinadores da Steam. Em caso de conflito vale o que 2+ fontes confirmam.",
 ptsPorNivel: 3,
+criacao: { atributos: 5, escolhas: 2, escolhasHumano: 4 }, // fixas da classe já vêm com 1 ponto; escolhas também entram com 1
+// Exemplos reais de criação (Walkthrough de r.c. bohn): atributos depois de gastar os 5 pontos
+exemplosCriacao: {
+  bladedancer: { vida: 98, mana: 24, might: 10, magic: 5, perception: 7, destiny: 12, vitality: 11, spirit: 3 },
+  runepriest: { vida: 78, mana: 70, might: 6, magic: 12, perception: 6, destiny: 4, vitality: 8, spirit: 12 },
+  freemage: { vida: 58, mana: 78, might: 4, magic: 16, perception: 4, destiny: 7, vitality: 6, spirit: 11 },
+  crusader: { vida: 85, mana: 48, might: 10, magic: 7, perception: 5, destiny: 9, vitality: 10, spirit: 7 }
+},
 rankPts: { 1: 1, 2: 7, 3: 15, 4: 25 }, // Novato, Expert, Master, Grão-Mestre
 rankNome: { 1: "Novato", 2: "Expert", 3: "Master", 4: "Grão-Mestre" },
 rankSigla: { 1: "N", 2: "E", 3: "M", 4: "GM" },
@@ -26,7 +34,7 @@ racas: {
 
 // papéis: tank, fisico, distancia, mago, suporte, cura
 classes: {
-  mercenary: { nome: "Mercenário", en: "Mercenary", raca: "human", promo: "Windsword", papeis: ["fisico"],
+  mercenary: { fixas: ["sword","medium"], nome: "Mercenário", en: "Mercenary", raca: "human", promo: "Windsword", papeis: ["fisico"],
     caps: { G: ["medium","warfare","dodge"], M: ["crossbow","dagger","mace","axe","sword","spear","heavy","shield","twohanded","dual","endurance"], E: ["bow","arcane","air"] },
     habPromo: ["Golpe Perfeito: contra inimigo com vida cheia, o 1º golpe sempre acerta e é crítico", "Investida Windsword: usa toda a mana para mover e ainda agir"],
     lore: "Vêm das Cidades Livres, seguidores de Ylath, o Dragão do Ar.",
@@ -36,88 +44,88 @@ classes: {
       { nome: "Duas mãos + Esquiva GM", alvo: [["warfare",2],["axe",2],["twohanded",2],["dodge",2],["medium",2],["axe",3],["twohanded",3],["dodge",3],["warfare",3],["warfare",4],["dodge",4]], attr: "3 Poder, 1 Vitalidade", dica: "Esquiva GM dá contra-ataque, mas sem Resistência você sofre mais com magia." },
       { nome: "Duas mãos + Besta", alvo: [["warfare",2],["axe",2],["twohanded",2],["crossbow",2],["endurance",2],["axe",3],["twohanded",3],["crossbow",3],["endurance",3],["warfare",3],["warfare",4]], attr: "1 Poder, 2 Percepção, 1 Vitalidade", dica: "Menos resistente, mas ganha bons tiros à distância." }
     ] },
-  crusader: { nome: "Cruzado", en: "Crusader", raca: "human", promo: "Paladin", papeis: ["tank","fisico","cura","suporte"],
+  crusader: { fixas: ["sword","light"], nome: "Cruzado", en: "Crusader", raca: "human", promo: "Paladin", papeis: ["tank","fisico","cura","suporte"],
     caps: { G: ["sword","heavy","arcane","light"], M: ["mace","medium","shield","warfare","endurance"], E: ["crossbow","dodge","focus","mysticism"] },
     habPromo: ["Imposição de Mãos: usa toda a mana para curar vida com base na mana gasta", "Mandato dos Céus: armas do grupo causam dano extra de Luz"],
     lore: "Sacerdotes-guerreiros de Elrath, espalhando a Luz e combatendo o mal.",
     resumo: "Híbrido de espada e cura. Traz Celestial Armor (um dos melhores feitiços do jogo) e Ressurreição. Melhor 'tanque' que o Defensor porque protege o grupo de dano em área.",
     builds: [
-      { nome: "Híbrido completo (cura)", alvo: [["sword",2],["light",2],["shield",2],["warfare",2],["medium",2],["arcane",2],["light",3],["sword",3],["shield",3],["light",4],["sword",4]], attr: "1 Poder, 1 Magia, 1 Vitalidade, 1 Espírito", dica: "Use esta se ninguém mais cura o grupo." },
+      { nome: "Híbrido completo (cura)", inicio: ["shield","warfare","medium","crossbow"], alvo: [["sword",2],["light",2],["shield",2],["warfare",2],["medium",2],["arcane",2],["light",3],["sword",3],["shield",3],["light",4],["sword",4]], attr: "1 Poder, 1 Magia, 1 Vitalidade, 1 Espírito", dica: "Use esta se ninguém mais cura o grupo." },
       { nome: "Espada (com mago curandeiro)", alvo: [["sword",2],["light",2],["shield",2],["warfare",2],["medium",2],["endurance",2],["arcane",2],["light",3],["sword",3],["shield",3],["sword",4]], attr: "2 Poder, 1 Vitalidade, Espírito/Poder alternando", dica: "Cura só com Imposição de Mãos; foca em Celestial Armor e Ressurreição. Procure espada de 'mana drain' na loja de armas de Seahaven." }
     ] },
-  freemage: { nome: "Mago Livre", en: "Freemage", raca: "human", promo: "Archmage", papeis: ["mago","suporte"],
+  freemage: { fixas: ["focus","prime"], nome: "Mago Livre", en: "Freemage", raca: "human", promo: "Archmage", papeis: ["mago","suporte"],
     caps: { G: ["focus","air","dark","prime"], M: ["arcane","mysticism","fire","water","earth","light"], E: ["crossbow","dagger","dodge","endurance"] },
     habPromo: ["Parar o Tempo: inimigos fora do seu quadrado não atacam, nem se movem, nem podem ser atacados por 1 turno"],
     lore: "Magos que deixaram as Sete Cidades para viver nas Cidades Livres, atrás de ruínas e saber perdido.",
     resumo: "O único com Magia Negra GM (Agony = mata-chefe) e Sleep. Implosion é o dano principal. Suba Prime para Expert no nível 3 por causa do Identify.",
     builds: [
-      { nome: "Agony (grupo de adagas)", alvo: [["prime",2],["focus",2],["water",2],["dark",2],["fire",2],["water",3],["prime",3],["dark",3],["fire",3],["prime",4],["dark",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Para grupo com 2 usuários de duas adagas. Aplique Agony nos chefes." },
-      { nome: "Dupla de magos (com Runepriest)", alvo: [["prime",2],["focus",2],["water",2],["air",2],["dark",2],["water",3],["air",3],["prime",3],["focus",3],["prime",4],["focus",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "O Runepriest fica com Fogo e Terra. Focus GM = ataque corpo a corpo que nunca erra." }
+      { nome: "Agony (grupo de adagas)", inicio: ["dark","water","fire","crossbow"], alvo: [["prime",2],["focus",2],["water",2],["dark",2],["fire",2],["water",3],["prime",3],["dark",3],["fire",3],["prime",4],["dark",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Para grupo com 2 usuários de duas adagas. Aplique Agony nos chefes." },
+      { nome: "Dupla de magos (com Runepriest)", inicio: ["air","water","dark","crossbow"], alvo: [["prime",2],["focus",2],["water",2],["air",2],["dark",2],["water",3],["air",3],["prime",3],["focus",3],["prime",4],["focus",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "O Runepriest fica com Fogo e Terra. Focus GM = ataque corpo a corpo que nunca erra." }
     ] },
-  bladedancer: { nome: "Dançarino das Lâminas", en: "Bladedancer", raca: "elf", promo: "Blademaster", papeis: ["fisico"],
+  bladedancer: { fixas: ["sword","dual"], nome: "Dançarino das Lâminas", en: "Bladedancer", raca: "elf", promo: "Blademaster", papeis: ["fisico"],
     caps: { G: ["dagger","sword","dual","dodge"], M: ["warfare","endurance"], E: ["bow","medium","arcane","earth"] },
     habPromo: ["Cleave: ganha um ataque extra ao matar um inimigo", "Carnage: ataca todos os inimigos ao redor por 50 de mana"],
     lore: "Elite dos guerreiros silvanos: evasão e ação rápida em vez de força bruta.",
     resumo: "Muito dano. Com duas adagas + Agony do Mago Livre derrete chefes. Use espadas até ter Adaga Expert (golpe extra).",
     builds: [
-      { nome: "Duas adagas", alvo: [["sword",1],["dual",2],["dagger",2],["dodge",2],["warfare",2],["endurance",2],["dual",3],["dagger",3],["endurance",3],["dodge",3],["dagger",4],["dual",4]], attr: "3 Poder, 1 Vitalidade", dica: "Espírito até 10 primeiro. Combine com Mago Livre de Magia Negra GM." },
+      { nome: "Duas adagas", inicio: ["dagger","bow"], alvo: [["sword",1],["dual",2],["dagger",2],["dodge",2],["warfare",2],["endurance",2],["dual",3],["dagger",3],["endurance",3],["dodge",3],["dagger",4],["dual",4]], attr: "3 Poder, 1 Vitalidade", dica: "Espírito até 10 primeiro. Combine com Mago Livre de Magia Negra GM." },
       { nome: "Duas adagas + Esquiva GM", alvo: [["sword",1],["dual",2],["dagger",2],["dodge",2],["warfare",2],["dual",3],["dagger",3],["dodge",3],["dagger",4],["dual",4],["dodge",4]], attr: "3 Poder, 1 Vitalidade", dica: "Mais dano (contra-ataque), mais frágil contra magia." },
-      { nome: "Duas espadas", alvo: [["sword",2],["dual",2],["dodge",2],["warfare",2],["endurance",2],["sword",3],["dual",3],["endurance",3],["dodge",3],["sword",4],["dual",4]], attr: "3 Poder, 1 Vitalidade", dica: "Combine com Mercenário/Defensor (Flawless Assault) para seus golpes não serem bloqueados." }
+      { nome: "Duas espadas", inicio: ["warfare","bow"], alvo: [["sword",2],["dual",2],["dodge",2],["warfare",2],["endurance",2],["sword",3],["dual",3],["endurance",3],["dodge",3],["sword",4],["dual",4]], attr: "3 Poder, 1 Vitalidade", dica: "Combine com Mercenário/Defensor (Flawless Assault) para seus golpes não serem bloqueados." }
     ] },
-  ranger: { nome: "Patrulheiro", en: "Ranger", raca: "elf", promo: "Warden", papeis: ["fisico","distancia","suporte"],
+  ranger: { fixas: ["dagger","bow"], nome: "Patrulheiro", en: "Ranger", raca: "elf", promo: "Warden", papeis: ["fisico","distancia","suporte"],
     caps: { G: ["bow","dagger","dodge","endurance"], M: ["sword","medium","dual","air","earth"], E: ["warfare","arcane","mysticism"] },
     habPromo: ["Point Blank Shot: dano total com arco contra todos os inimigos à frente do grupo"],
     lore: "Irollan errantes que buscam a perfeição no arco.",
     resumo: "A classe utilitária favorita do guia: dano de adaga + Magia da Terra Master (Stone Skin, Poison Cloud, Acid Splash).",
     builds: [
-      { nome: "Adagas + Terra (suporte)", alvo: [["earth",2],["dual",2],["dagger",2],["dodge",2],["endurance",2],["earth",3],["dual",3],["dagger",3],["endurance",3],["dodge",3],["dagger",4]], attr: "2 Poder, 1 Vitalidade, 1 Espírito", dica: "Nos chefes: Acid Splash. Em emboscadas: Stone Skin." },
-      { nome: "Arco + Adagas (híbrido)", alvo: [["bow",2],["dual",2],["dagger",2],["endurance",2],["dodge",2],["bow",3],["dual",3],["dagger",3],["endurance",3],["bow",4],["dagger",4]], attr: "1 Poder, 2 Percepção, 1 Vitalidade", dica: "Depois do Point Blank Shot, suba Espírito em vez de Destino. Precisa de outro com Terra Master." }
+      { nome: "Adagas + Terra (suporte)", inicio: ["earth","dual"], alvo: [["earth",2],["dual",2],["dagger",2],["dodge",2],["endurance",2],["earth",3],["dual",3],["dagger",3],["endurance",3],["dodge",3],["dagger",4]], attr: "2 Poder, 1 Vitalidade, 1 Espírito", dica: "Nos chefes: Acid Splash. Em emboscadas: Stone Skin." },
+      { nome: "Arco + Adagas (híbrido)", inicio: ["dual","warfare"], alvo: [["bow",2],["dual",2],["dagger",2],["endurance",2],["dodge",2],["bow",3],["dual",3],["dagger",3],["endurance",3],["bow",4],["dagger",4]], attr: "1 Poder, 2 Percepção, 1 Vitalidade", dica: "Depois do Point Blank Shot, suba Espírito em vez de Destino. Precisa de outro com Terra Master." }
     ] },
-  druid: { nome: "Druida", en: "Druid", raca: "elf", promo: "Druid Elder", papeis: ["mago","suporte","cura"],
+  druid: { fixas: ["water","earth"], nome: "Druida", en: "Druid", raca: "elf", promo: "Druid Elder", papeis: ["mago","suporte","cura"],
     caps: { G: ["mysticism","water","earth","prime"], M: ["dodge","endurance","arcane","focus","air","light"], E: ["bow","dagger","spear","medium","twohanded"] },
     habPromo: ["Harmonia: impede inimigos à distância que não estão ao seu lado de atacar", "Nutrir: cura o personagem mais ferido todo turno por 4+ turnos"],
     lore: "Sacerdotes de Sylanna, a Dragoa da Terra; controlam a magia dos elementos.",
     resumo: "Mago de suporte excelente para grupo com UM mago só. Combine com Defensor ou Batedor (Fogo Expert para Burning Determination).",
     builds: [
-      { nome: "Suporte (mago único)", alvo: [["prime",2],["water",2],["earth",2],["light",2],["air",2],["focus",2],["water",3],["earth",3],["light",3],["air",3],["water",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Prime Expert = Identify. Terra Master (não precisa GM)." }
+      { nome: "Suporte (mago único)", inicio: ["prime","bow"], alvo: [["prime",2],["water",2],["earth",2],["light",2],["air",2],["focus",2],["water",3],["earth",3],["light",3],["air",3],["water",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Prime Expert = Identify. Terra Master (não precisa GM)." }
     ] },
-  defender: { nome: "Defensor", en: "Defender", raca: "dwarf", promo: "Shield Guard", papeis: ["tank","fisico"],
+  defender: { fixas: ["axe","shield"], nome: "Defensor", en: "Defender", raca: "dwarf", promo: "Shield Guard", papeis: ["tank","fisico"],
     caps: { G: ["axe","heavy","shield","warfare"], M: ["mace","medium","endurance"], E: ["crossbow","dodge","arcane","fire"] },
     habPromo: ["Muralha de Escudos: só bloqueios bem-sucedidos gastam tentativas de bloqueio"],
     lore: "Do clã Grimsteel, resistentes como rocha, com escudos que parecem muralhas.",
     resumo: "O mais resistente do jogo. Vale pelo Fogo Expert (Burning Determination, Inner Fire) e pelo Warfare GM (Flawless Assault com maça atordoa). Rende mais no fim do jogo.",
     builds: [
-      { nome: "Escudo + Maça + Fogo", alvo: [["warfare",2],["shield",2],["mace",2],["fire",2],["medium",2],["arcane",2],["shield",3],["mace",3],["warfare",3],["warfare",4],["shield",4]], attr: "3 Poder, 1 Vitalidade", dica: "Espírito até 10 primeiro. Todos os elixires de Espírito/Mana vão para ele." }
+      { nome: "Escudo + Maça + Fogo", inicio: ["warfare","crossbow"], alvo: [["warfare",2],["shield",2],["mace",2],["fire",2],["medium",2],["arcane",2],["shield",3],["mace",3],["warfare",3],["warfare",4],["shield",4]], attr: "3 Poder, 1 Vitalidade", dica: "Espírito até 10 primeiro. Todos os elixires de Espírito/Mana vão para ele." }
     ] },
-  scout: { nome: "Batedor", en: "Scout", raca: "dwarf", promo: "Pathfinder", papeis: ["fisico","distancia","suporte"],
+  scout: { fixas: ["crossbow","axe"], nome: "Batedor", en: "Scout", raca: "dwarf", promo: "Pathfinder", papeis: ["fisico","distancia","suporte"],
     caps: { G: ["crossbow","axe","medium","endurance"], M: ["mace","spear","shield","dual","warfare","dodge","arcane","fire","light"], E: ["mysticism"] },
     habPromo: ["Longo Alcance: +2 de alcance na besta", "Tiro que Prende: o primeiro alvo atingido pela besta fica preso por 1 turno"],
     lore: "Clã Winterwind: os anões mais sociáveis, viajantes experientes.",
     resumo: "Útil quando falta Luz E Fogo no grupo. Machados duplos + suporte, ou besta GM para grupo à distância.",
     builds: [
       { nome: "Machados + Luz/Fogo", alvo: [["axe",2],["dual",2],["light",2],["fire",2],["warfare",2],["medium",2],["arcane",2],["light",3],["axe",3],["dual",3],["axe",4]], attr: "1 Poder, 1 Destino, 1 Vitalidade, 1 Espírito", dica: "Celestial Armor + Ressurreição + Burning Determination." },
-      { nome: "Besta + Machados (à distância)", alvo: [["crossbow",2],["dual",2],["axe",2],["endurance",2],["dodge",2],["crossbow",3],["axe",3],["dual",3],["endurance",3],["crossbow",4],["axe",4]], attr: "1 Poder, 1 Destino, 1 Percepção, 1 Vitalidade", dica: "Para grupo híbrido à distância." }
+      { nome: "Besta + Machados (à distância)", inicio: ["dual","warfare"], alvo: [["crossbow",2],["dual",2],["axe",2],["endurance",2],["dodge",2],["crossbow",3],["axe",3],["dual",3],["endurance",3],["crossbow",4],["axe",4]], attr: "1 Poder, 1 Destino, 1 Percepção, 1 Vitalidade", dica: "Para grupo híbrido à distância." }
     ] },
-  runepriest: { nome: "Sacerdote Rúnico", en: "Runepriest", raca: "dwarf", promo: "Runelord", papeis: ["mago","cura","suporte"],
-    caps: { G: ["focus","fire","earth","light"], M: ["mace","spear","shield","arcane","mysticism","air","prime"], E: ["dagger","medium","dodge","endurance"] },
+  runepriest: { fixas: ["spear","fire"], nome: "Sacerdote Rúnico", en: "Runepriest", raca: "dwarf", promo: "Runelord", papeis: ["mago","cura","suporte"],
+    caps: { G: ["focus","fire","earth","light"], M: ["mace","spear","shield","arcane","mysticism","air","prime"], E: ["dagger","medium","dodge","endurance","crossbow"] },
     habPromo: ["Runa Ardente: dano todo turno no quadrado alvo e vizinhos por 3 turnos (fere o grupo também!)"],
     lore: "Clã Deepflame: crianças de olhos dourados criadas como magos de batalha de Arkath.",
     resumo: "Mago ofensivo com vida de anão. Fogo GM = dano em área absurdo. Par ideal do Mago Livre.",
     builds: [
-      { nome: "Fogo + Focus (com Mago Livre)", alvo: [["light",2],["fire",2],["focus",2],["earth",2],["shield",2],["fire",3],["light",3],["earth",3],["focus",3],["fire",4],["focus",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Dano único: ataque com o Magical Focus." },
+      { nome: "Fogo + Focus (com Mago Livre)", inicio: ["light","crossbow"], alvo: [["light",2],["fire",2],["focus",2],["earth",2],["shield",2],["fire",3],["light",3],["earth",3],["focus",3],["fire",4],["focus",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Dano único: ataque com o Magical Focus." },
       { nome: "Mago único", alvo: [["prime",2],["fire",2],["light",2],["earth",2],["air",2],["fire",3],["light",3],["earth",3],["air",3],["fire",4],["light",4]], attr: "2 Magia, 1 Vitalidade, 1 Espírito", dica: "Não é o recomendado, mas funciona: Luz GM e Prime Expert para Identify." }
     ] },
-  barbarian: { nome: "Bárbaro", en: "Barbarian", raca: "orc", promo: "Warmonger", papeis: ["fisico","tank"],
+  barbarian: { fixas: ["mace","twohanded"], nome: "Bárbaro", en: "Barbarian", raca: "orc", promo: "Warmonger", papeis: ["fisico","tank"],
     caps: { G: ["mace","spear","twohanded","endurance"], M: ["bow","axe","dual","warfare"], E: ["medium","dodge","arcane"] },
     habPromo: ["Fúria de Sangue: +1% de dano para cada 1% de vida perdida"],
     lore: "O guerreiro orc por excelência: corre direto pro inimigo.",
     resumo: "Bate uma vez, mas bate forte. Lança de duas mãos é o melhor (dano + bloqueios). Warfare Expert para Unstoppable Assault.",
     builds: [
-      { nome: "Lança de duas mãos", alvo: [["warfare",2],["spear",2],["twohanded",2],["endurance",2],["spear",3],["twohanded",3],["endurance",3],["spear",4],["twohanded",4],["endurance",4]], attr: "3 Poder, 1 Vitalidade", dica: "Espírito até 10 primeiro." },
+      { nome: "Lança de duas mãos", inicio: ["warfare","bow"], alvo: [["warfare",2],["spear",2],["twohanded",2],["endurance",2],["spear",3],["twohanded",3],["endurance",3],["spear",4],["twohanded",4],["endurance",4]], attr: "3 Poder, 1 Vitalidade", dica: "Espírito até 10 primeiro." },
       { nome: "Maça + Duas armas", alvo: [["warfare",2],["mace",2],["dual",2],["endurance",2],["arcane",2],["medium",2],["mace",3],["dual",3],["endurance",3],["mace",4],["endurance",4]], attr: "3 Poder, 1 Vitalidade", dica: "Para usar a relíquia de maça de uma mão (golpe extra)." },
       { nome: "Machado de duas mãos", alvo: [["warfare",2],["axe",2],["twohanded",2],["endurance",2],["axe",3],["twohanded",3],["endurance",3],["twohanded",4],["endurance",4]], attr: "3 Poder, 1 Vitalidade (a partir do nível 29: 2 Poder, 1 Destino, 1 Vitalidade)", dica: "Procure machados de duas mãos 'relentless'." }
     ] },
-  hunter: { nome: "Caçador", en: "Hunter", raca: "orc", promo: "Marauder", papeis: ["fisico","distancia"],
+  hunter: { fixas: ["spear","dodge"], nome: "Caçador", en: "Hunter", raca: "orc", promo: "Marauder", papeis: ["fisico","distancia"],
     caps: { G: ["spear","dodge","endurance","arcane"], M: ["bow","dagger","mace","twohanded","dual","air"], E: ["medium","shield","warfare","mysticism"] },
     habPromo: ["Armadilha Paralisante: armadilha que fere e reduz ataques", "Arpão: arremessa a arma até 4 de alcance e puxa o inimigo para perto (10 mana)"],
     lore: "Caçadores orcs: 'você caçou, você cozinha'. Sobrevivem sozinhos por anos.",
@@ -126,7 +134,7 @@ classes: {
       { nome: "Lança + Esquiva", alvo: [["warfare",2],["spear",2],["dodge",2],["twohanded",2],["endurance",2],["spear",3],["dodge",3],["twohanded",3],["endurance",3],["spear",4],["dodge",4]], attr: "1 Poder, 2 Percepção, 1 Vitalidade", dica: "Espírito até 10 antes de Percepção. O Arpão conta como ataque à distância." },
       { nome: "Lança + Armadura/Escudo", alvo: [["warfare",2],["spear",2],["dodge",2],["twohanded",2],["arcane",2],["medium",2],["spear",3],["dodge",3],["twohanded",3],["spear",4],["dodge",4]], attr: "1 Poder, 2 Percepção, 1 Vitalidade", dica: "Troque Armadura Média por Escudo se preferir." }
     ] },
-  shaman: { nome: "Xamã", en: "Shaman", raca: "orc", promo: "Blood Caller", papeis: ["mago","suporte"],
+  shaman: { fixas: ["air","earth"], nome: "Xamã", en: "Shaman", raca: "orc", promo: "Blood Caller", papeis: ["mago","suporte"],
     caps: { G: ["arcane","water","air","earth"], M: ["bow","mace","spear","twohanded","dodge","endurance","focus","mysticism","fire"], E: ["medium","shield"] },
     habPromo: ["Magia de Sangue: recupera 1% de mana a cada 2% de vida perdida"],
     lore: "Médiuns entre o mundo material e o 'Mundo dos Sonhos'; tiram poder do próprio sangue demoníaco.",

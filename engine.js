@@ -19,17 +19,30 @@
     return D().mestres[skill].filter(m => m[0] === rank).sort((a, b) => (D().locais[a[2]] ?? 20) - (D().locais[b[2]] ?? 20))[0];
   }
 
+  // Escolhas da criação: as que o guia de builds indica ("Start:"); sem isso, as próximas skills da build,
+  // guardando a última vaga para uma arma de distância (o guia recomenda todos começarem com arco ou besta).
+  function escolhasIniciais(cls, buildIdx = 0) {
+    const C = D().classes[cls], b = C.builds[buildIdx], n = C.raca === "human" ? D().criacao.escolhasHumano : D().criacao.escolhas;
+    if (b.inicio) return b.inicio;
+    let l = [...new Set(b.alvo.map(a => a[0]))].filter(s => !C.fixas.includes(s));
+    const tiro = ["bow", "crossbow"].filter(s => capRank(cls, s) && !C.fixas.includes(s)).sort((a, z) => capRank(cls, z) - capRank(cls, a))[0];
+    const temTiro = C.fixas.some(s => s === "bow" || s === "crossbow");
+    l = l.slice(0, n);
+    if (tiro && !temTiro && !l.includes(tiro)) l[n - 1] = tiro;
+    return l.slice(0, n);
+  }
+
   // Simula a distribuição de pontos nível a nível seguindo a ordem de prioridade da build.
   function plano(cls, buildIdx = 0, ptsNivel = D().ptsPorNivel, nivelMax = 30) {
     const C = D().classes[cls], b = C.builds[buildIdx], R = D().rankPts;
     const alvo = b.alvo.filter(([s, r]) => capRank(cls, s) >= r);
     const val = {}, trein = {}; // valor do skill e rank treinado
     const niveis = [];
-    // Nível 1: 1 ponto (Novato) nas habilidades iniciais da build (até 4); humanos têm +2
-    const iniciais = [...new Set(alvo.map(a => a[0]))].slice(0, C.raca === "human" ? 4 : 3);
-    iniciais.forEach(s => { val[s] = 1; trein[s] = 1; });
-    let sobra = C.raca === "human" ? 1 : 0;
-    niveis.push({ nivel: 1, gastos: Object.fromEntries(iniciais.map(s => [s, 1])), treinos: [], val: { ...val } });
+    // Nível 1 (criação): as 2 fixas da classe + as escolhas (2; humano 4), todas com 1 ponto
+    const escolhas = escolhasIniciais(cls, buildIdx);
+    [...C.fixas, ...escolhas].forEach(s => { val[s] = 1; trein[s] = 1; });
+    let sobra = 0;
+    niveis.push({ nivel: 1, gastos: {}, fixas: C.fixas, escolhas, treinos: [], val: { ...val } });
 
     for (let L = 2; L <= nivelMax; L++) {
       let pts = ptsNivel + sobra; sobra = 0;
@@ -117,5 +130,5 @@
     });
   }
 
-  root.MMXEngine = { capRank, gate, plano, analisar, mestreMaisCedo, contratadosPorAto };
+  root.MMXEngine = { capRank, gate, plano, analisar, mestreMaisCedo, contratadosPorAto, escolhasIniciais };
 })(typeof window !== "undefined" ? window : globalThis);
