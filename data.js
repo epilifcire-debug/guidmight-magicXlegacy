@@ -1,6 +1,6 @@
 // Banco de dados do Guia MMX Legacy — montado a partir dos arquivos enviados (Introduction, Walkthrough, Skills & Trainers, Quests…)
 window.MMX = {
-version: "v1.0.2",
+version: "v1.0.3",
 fontes: "Dados conferidos entre: Walkthrough de r.c. bohn (2014), guia de builds da Steam (Introduction), game-maps.com, gamepressure.com, FAQ de Jake Zahn (v1.5) e lista de treinadores da Steam. Em caso de conflito vale o que 2+ fontes confirmam.",
 ptsPorNivel: 3,
 rankPts: { 1: 1, 2: 7, 3: 15, 4: 25 }, // Novato, Expert, Master, Grão-Mestre

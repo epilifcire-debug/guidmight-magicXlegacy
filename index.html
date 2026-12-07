@@ -6,7 +6,7 @@
 <title>Guia MMX Legacy — Grupo, Mestres e Evolução</title>
 <meta name="claude:search" content="Guia interativo de Might & Magic X Legacy em português. Monta um grupo de até quatro personagens e avalia raças, papéis e habilidades-chave, mostra onde fica cada mestre de arma e magia e gera um plano de evolução nível a nível por classe. Visual escuro de livro de couro verde com detalhes em cobre e ouro, como um compêndio de RPG.">
 <meta name="description" content="Guia de Might & Magic X Legacy: monte seu grupo de 4, veja onde fica cada mestre e o plano de evolução de cada classe.">
-<meta name="theme-color" content="#121a15">
+<meta name="theme-color" content="#0a1a11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
@@ -36,7 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 
 /* topo */
-header.topo{position:sticky;top:0;z-index:20;background:rgba(14,21,17,.96);border-bottom:1px solid var(--linha);padding-top:env(safe-area-inset-top)}
+header.topo{position:sticky;top:0;z-index:20;background:transparent;padding-top:env(safe-area-inset-top);transition:background-color .25s}
+header.topo.rolou{background:rgba(10,26,17,.94)}
 .topo .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .topo img{height:42px;width:auto}
 nav.abas{display:flex;gap:4px;margin-left:auto}
@@ -46,7 +47,7 @@ nav.abas button[aria-current="page"]{color:var(--txt);background:var(--sup2);box
 nav.abas svg{display:none}
 @media (max-width:760px){
   .topo .wrap{justify-content:center;height:56px} .topo img{height:36px}
-  nav.abas{position:fixed;left:0;right:0;bottom:0;margin:0;background:rgba(14,21,17,.98);border-top:1px solid var(--linha);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+  nav.abas{position:fixed;left:0;right:0;bottom:0;margin:0;background:rgba(10,26,17,.95);border-top:1px solid rgba(70,140,95,.18);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
   nav.abas button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;padding:6px 4px;min-width:52px}
   nav.abas svg{display:block;width:22px;height:22px}
   nav.abas button[aria-current="page"]{box-shadow:none;color:var(--cobre2);background:none}
@@ -467,6 +468,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 renderGrupo(); renderClasses(); preencherBuilds(); renderEvolucao(); renderMestres(); renderQuests();
 ir((location.hash || "#grupo").slice(1), false);
 window.addEventListener("hashchange", () => ir(location.hash.slice(1), false));
+const topo = document.querySelector("header.topo"), marcaTopo = () => topo.classList.toggle("rolou", scrollY > 8);
+addEventListener("scroll", marcaTopo, { passive: true }); marcaTopo();
 })();
 window.addEventListener("error", () => document.getElementById("erro").classList.add("on"));
 </script>
